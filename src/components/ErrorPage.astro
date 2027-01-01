@@ -8,8 +8,10 @@ interface Props {
     code: number;
     /** short friendly name for the browser tab */
     title: string;
+    /** the message in Greek: the server shows the same error page for both languages */
+    greek: string;
 }
-const {code, title} = Astro.props;
+const {code, title, greek} = Astro.props;
 ---
 
 <BaseLayout title={`${title} - Kino Koneko`} themeColor={PAGE_COLOR}>
@@ -18,7 +20,8 @@ const {code, title} = Astro.props;
             <div class="text-panel flex flex-col items-center gap-4 p-6 lg:p-10">
             <h1 class="retro-heading text-xl lg:text-[70px]">{code}</h1>
             <p class="max-w-md font-semibold"><slot/></p>
-            <HeroButton href="/" shape="semi">Back to home</HeroButton>
+            <p lang="el" class="max-w-md text-base font-semibold">{greek}</p>
+            <HeroButton href="/" shape="semi">Home / <span lang="el">Αρχική</span></HeroButton>
             </div>
         </div>
         <img class="shrink-0 max-lg:max-h-[40dvh] max-lg:w-auto"

@@ -2,26 +2,29 @@
 import Section from './Section.astro';
 import logo from '../assets/logo.webp';
 import {ABOUT, ABOUT_CLOSING} from '../lib/about';
+import {langOf, ui} from '../i18n';
 
 interface Props {
     /** h1 when this is the whole page (/about) */
     heading?: 'h1' | 'h2';
 }
 const {heading: Heading = 'h2'} = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
 // splits out the Japanese words so they can be marked as Japanese (odd positions)
 const parts = (text: string) => text.split(/([぀-ヿ一-鿿]+)/);
 ---
 
 <!-- the panel scrolls on its own if the text is taller than the screen (the page itself never scrolls by hand) -->
-<Section id="about" label="About" class="items-center justify-center">
+<Section id="about" label={t.about} class="items-center justify-center">
     <div tabindex="0" role="region" aria-labelledby="about-title"
          class="text-panel mx-auto flex max-h-full max-w-3xl flex-col gap-4 overflow-y-auto overscroll-contain touch-pan-y p-5 text-sm leading-relaxed sm:text-base lg:p-8">
-        <img data-anim="text" src={logo.src} width={logo.width} height={logo.height} alt="Kino Koneko logo" loading="lazy"
+        <img data-anim="text" src={logo.src} width={logo.width} height={logo.height} alt={t.logoAlt} loading="lazy"
              class="mx-auto h-32 w-auto shrink-0 lg:h-36"/>
-        <Heading id="about-title" data-anim="text" class="retro-heading text-center text-2xl lg:text-3xl">About us</Heading>
-        {ABOUT.map((text) => (
+        <Heading id="about-title" data-anim="text" class="retro-heading text-center text-2xl lg:text-3xl">{t.aboutTitle}</Heading>
+        {ABOUT[lang].map((text) => (
             <p data-anim="text">{parts(text).map((part, i) => i % 2 ? <span lang="ja">{part}</span> : part)}</p>
         ))}
-        <p data-anim="text" class="text-center font-black">{ABOUT_CLOSING}</p>
+        <p data-anim="text" class="text-center font-black">{ABOUT_CLOSING[lang]}</p>
     </div>
 </Section>

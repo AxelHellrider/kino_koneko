@@ -1,3 +1,5 @@
+import {fill} from '../i18n';
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /**
@@ -14,6 +16,7 @@ export const initDeck = (root: HTMLElement) => {
     const layers = [...root.querySelectorAll<HTMLElement>('[data-deck-layer]')];
     const cards = [...root.querySelectorAll<HTMLElement>('[data-spread] > [data-tarot]')];
     const scroller = root.closest('section')!;
+    const text = JSON.parse(root.dataset.text!);
     let drawn = 0;
 
     const render = () => {
@@ -22,9 +25,9 @@ export const initDeck = (root: HTMLElement) => {
         // fewer layers as the deck thins out
         layers.forEach((layer, i) => (layer.hidden = left <= layers.length - 1 - i));
         label.textContent = left === 0
-            ? 'Tap to put the cards back'
-            : drawn === 0 ? 'Tap the deck to draw a card' : 'Draw another';
-        count.textContent = `${left} of ${cards.length} left in the deck`;
+            ? text.reset
+            : drawn === 0 ? text.first : text.next;
+        count.textContent = fill(text.count, {left, total: cards.length});
     };
 
     const animateDraw = async (card: HTMLElement) => {
@@ -50,7 +53,7 @@ export const initDeck = (root: HTMLElement) => {
         card.hidden = false;
         render();
         // announced to screen readers
-        if (status) status.textContent = `Drew ${card.dataset.title ?? 'a card'}. ${cards.length - drawn} left.`;
+        if (status) status.textContent = fill(text.drew, {title: card.dataset.title ?? '', left: cards.length - drawn});
         if (!reduceMotion.matches) animateDraw(card);
         // keep the new card in view on small screens. Only this section scrolls: scrollIntoView would
         // also move the page, which could leave it stuck between two sections.
@@ -63,7 +66,7 @@ export const initDeck = (root: HTMLElement) => {
         cards.forEach((card) => (card.hidden = true));
         drawn = 0;
         render();
-        if (status) status.textContent = 'Cards put back in the deck.';
+        if (status) status.textContent = text.wasReset;
     };
 
     cards.forEach((card) => (card.hidden = true));

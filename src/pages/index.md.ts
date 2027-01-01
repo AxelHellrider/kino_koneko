@@ -3,4 +3,4 @@ import {homeMarkdown} from '../lib/markdown';
 import {getProducts} from '../lib/sanity';
 
 export const GET: APIRoute = async ({site}) =>
-    new Response(homeMarkdown(new URL('/', site).href, await getProducts()));
+    new Response(homeMarkdown('en', new URL('/', site).href, await getProducts('en')));

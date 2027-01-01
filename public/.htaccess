@@ -69,9 +69,6 @@ ErrorDocument 511 /503.html
     </FilesMatch>
 </IfModule>
 
-# --- Text files contain Greek and Japanese ---
-AddCharset utf-8 .txt .md
-
 # --- Compression ---
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
@@ -100,19 +97,21 @@ AddCharset utf-8 .txt .md
 <IfModule mod_rewrite.c>
     # the home page as Markdown for clients that ask for it
     RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
-    RewriteRule ^(index\.html)?$ /index.md [L]
+    RewriteRule ^(el/)?(index\.html)?$ /$1index.md [L]
 
-    # /about -> about.html
-    RewriteRule ^(about|contact|terms)/?$ /$1.html [L]
+    # /about -> about.html, /el/about -> el/about.html
+    RewriteRule ^(el/)?(about|contact|terms)/?$ /$1$2.html [L]
 </IfModule>
-AddType text/markdown .md
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
 <IfModule mod_headers.c>
     <FilesMatch "^index\.(html|md)$">
         Header append Vary Accept
         Header set Cache-Control "no-cache"
     </FilesMatch>
     <FilesMatch "^index\.html$">
-        Header set Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </terms>; rel=\"terms-of-service\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+        # no inner quotes: this server would send the backslashes along (Greek version: el/.htaccess)
+        Header set Link "</index.md>; rel=alternate; type=text/markdown, </llms.txt>; rel=describedby; type=text/plain, </terms>; rel=terms-of-service, </sitemap.xml>; rel=sitemap"
     </FilesMatch>
 </IfModule>
 

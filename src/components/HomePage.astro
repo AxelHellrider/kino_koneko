@@ -1,0 +1,24 @@
+---
+import {langOf} from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Showcase from './Showcase.astro';
+import AskMe from './AskMe.astro';
+import {getBanners, getProducts} from '../lib/sanity';
+import {structuredData} from '../lib/brand';
+import {topEdgeColor} from '../lib/color';
+import {BANNER_EDGE} from '../lib/banner';
+
+// Static page: Sanity is queried at build time. A Sanity publish triggers a rebuild
+// (see .github/workflows/deploy.yml), which re-uploads the site.
+const lang = langOf(Astro.currentLocale);
+const [banners, products] = await Promise.all([getBanners(lang), getProducts(lang)]);
+---
+
+<BaseLayout canonicalPath="/" structuredData={structuredData(Astro.site!, lang, products)} themeColor={topEdgeColor(banners[0]?.background?.color) ?? BANNER_EDGE}>
+    <Hero banners={banners}/>
+    <About/>
+    <Showcase products={products}/>
+    <AskMe/>
+</BaseLayout>

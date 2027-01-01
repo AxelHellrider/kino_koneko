@@ -60,5 +60,9 @@ export const initKeepSection = () => {
         {rootMargin: '-50% 0px -50% 0px'},
     );
     sections.forEach((s) => observer.observe(s));
+    // switching language stays on the same section
+    document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((link) =>
+        link.addEventListener('click', () => (link.hash = current.id)),
+    );
     addEventListener('resize', () => current.scrollIntoView({behavior: 'instant', block: 'start'}));
 };

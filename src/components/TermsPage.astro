@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from './Section.astro';
+import {PAGE_COLOR} from '../lib/page';
+import {PAGES_UPDATED, TERMS} from '../lib/terms';
+import {langOf, ui} from '../i18n';
+
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+
+const updated = new Date(PAGES_UPDATED).toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+---
+
+<BaseLayout title={`${t.terms} - Kino Koneko`} canonicalPath="/terms" themeColor={PAGE_COLOR}
+            description={t.termsDescription}>
+    <Section id="terms" label={t.terms} class="items-center justify-center">
+        <div tabindex="0" role="region" aria-labelledby="terms-title"
+             class="text-panel mx-auto flex max-h-full max-w-3xl flex-col gap-3 overflow-y-auto overscroll-contain touch-pan-y p-5 text-sm leading-relaxed sm:text-base lg:p-8">
+            <h1 id="terms-title" class="retro-heading text-center text-2xl lg:text-3xl">{t.termsTitle}</h1>
+            {TERMS[lang].map(({title, text}) => (
+                <div>
+                    <h2 class="text-base font-black lg:text-lg">{title}</h2>
+                    <p class="wrap-break-word">{text}</p>
+                </div>
+            ))}
+            <p class="text-xs">{t.lastUpdated}: {updated}</p>
+        </div>
+    </Section>
+</BaseLayout>

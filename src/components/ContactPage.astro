@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AskMe from './AskMe.astro';
+import {PAGE_COLOR} from '../lib/page';
+import {langOf, ui} from '../i18n';
+
+const t = ui(langOf(Astro.currentLocale));
+---
+
+<BaseLayout title={`${t.contact} - Kino Koneko`} canonicalPath="/contact" themeColor={PAGE_COLOR} description={t.contactDescription}>
+    <AskMe page/>
+</BaseLayout>

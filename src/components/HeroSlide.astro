@@ -4,6 +4,7 @@ import {colorVars, leftEdgeColor, topEdgeColor} from '../lib/color';
 import {safeHref} from '../lib/safe';
 import {BANNER_EDGE, backdropSize, bannerTextVars, buttonShape, buttonVars, figureLayout, figureMotion, posterColors, titleLines} from '../lib/banner';
 import HeroButton from './HeroButton.astro';
+import {fill, langOf, ui} from '../i18n';
 
 interface Props {
     banner: Banner;
@@ -14,6 +15,7 @@ interface Props {
     eager?: boolean;
 }
 const {banner: b, index: i, total, figure, eager = false} = Astro.props;
+const t = ui(langOf(Astro.currentLocale));
 
 const poster = b.layout === 'poster';
 const href = safeHref(b.linkHref);
@@ -57,7 +59,7 @@ const figureAttrs = {
 };
 ---
 
-<div role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${total}`}
+<div role="group" aria-roledescription="slide" aria-label={fill(t.slide, {n: i + 1, total})}
      data-anim-group data-theme-color={status}
      style={style}
      class:list={[
@@ -86,7 +88,7 @@ const figureAttrs = {
                 </div>
             )}
             <span aria-hidden="true" class="hero-corner absolute bottom-24 right-4 z-20 size-5 border-b-2 border-r-2 border-current opacity-70 lg:bottom-8 lg:right-8"></span>
-            <span aria-hidden="true" class="hero-corner absolute right-4 top-24 z-20 size-5 border-r-2 border-t-2 border-current opacity-70 lg:right-8 lg:top-8"></span>
+            <span aria-hidden="true" class="hero-corner absolute right-4 top-24 z-20 size-5 border-r-2 border-t-2 border-current opacity-70 lg:right-8 lg:top-20"></span>
 
             <div data-hero-text class:list={['absolute inset-x-5 bottom-28 z-20 flex flex-col items-start gap-3 lg:bottom-14 lg:w-[27rem]', posterClass.info]}>
                 {b.tags && b.tags.length > 0 && (
@@ -98,7 +100,7 @@ const figureAttrs = {
                     {lines.map((l, n) => <span class="block" data-accent={accentLine === n + 1 ? '' : undefined}>{l}</span>)}
                 </Heading>
                 {b.description && <p data-anim="text" class="hero-body max-w-[26ch] text-sm font-semibold lg:text-base [color:var(--body-color,inherit)]">{b.description}</p>}
-                {href && <HeroButton data-anim="text" class="hero-btn-onepiece max-lg:self-start!" href={href} shape={buttonShape(b)} style={buttonVars(b)}>{b.linkLabel ?? 'Take a look'}</HeroButton>}
+                {href && <HeroButton data-anim="text" class="hero-btn-onepiece max-lg:self-start!" href={href} shape={buttonShape(b)} style={buttonVars(b)}>{b.linkLabel ?? t.takeALook}</HeroButton>}
             </div>
         </>
     ) : (
@@ -108,7 +110,7 @@ const figureAttrs = {
                     {lines.map((l) => <span class="block">{l}</span>)}
                 </Heading>
                 {b.description && <p data-anim="text" class="hero-body font-semibold text-md [color:var(--body-color,inherit)]">{b.description}</p>}
-                {href && <HeroButton data-anim="text" class="hero-btn-onepiece" href={href} shape={buttonShape(b)} style={buttonVars(b)}>{b.linkLabel ?? 'Take a look'}</HeroButton>}
+                {href && <HeroButton data-anim="text" class="hero-btn-onepiece" href={href} shape={buttonShape(b)} style={buttonVars(b)}>{b.linkLabel ?? t.takeALook}</HeroButton>}
             </div>
             <img data-hero-figure {...figureAttrs}
                  sizes="(max-width: 1024px) 80vw, 40vw"

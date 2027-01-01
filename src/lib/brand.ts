@@ -1,14 +1,21 @@
 import {EMAIL, INSTAGRAM_URL} from './contact';
+import {localPath, ui, type Lang} from '../i18n';
 import type {Product} from './sanity';
 
 export const BRAND = 'Kino Koneko';
-export const DESCRIPTION = 'Independent art brand from Athens, Greece: original illustrations inspired by anime and pop culture, on prints, stickers and apparel.';
+export const DESCRIPTION: Record<Lang, string> = {
+    en: 'Independent art brand from Athens, Greece: original illustrations inspired by anime and pop culture, on prints, stickers and apparel.',
+    el: 'Ανεξάρτητο art brand από την Αθήνα: πρωτότυπες εικονογραφήσεις εμπνευσμένες από τα anime και την ποπ κουλτούρα, σε prints, αυτοκόλλητα και ρούχα.',
+};
 
-const CATEGORY = {tee: 'T-shirt', postcard: 'Postcard', poster: 'Poster', sticker: 'Sticker'};
-export const categoryName = (p: Product) => CATEGORY[p.category] ?? undefined;
+const CATEGORY = {
+    en: {tee: 'T-shirt', postcard: 'Postcard', poster: 'Poster', sticker: 'Sticker'},
+    el: {tee: 'T-shirt', postcard: 'Καρτ ποστάλ', poster: 'Αφίσα', sticker: 'Αυτοκόλλητο'},
+};
+export const categoryName = (lang: Lang, p: Product) => CATEGORY[lang][p.category] ?? undefined;
 
 /** schema.org description of the brand and its designs, for search engines and AI assistants. */
-export const structuredData = (site: URL, products: Product[]) => {
+export const structuredData = (site: URL, lang: Lang, products: Product[]) => {
     const home = new URL('/', site).href;
     const brand = {'@id': `${home}#brand`};
     return {
@@ -20,16 +27,16 @@ export const structuredData = (site: URL, products: Product[]) => {
                 name: BRAND,
                 url: home,
                 logo: new URL('/favicon.png', site).href,
-                description: DESCRIPTION,
+                description: DESCRIPTION[lang],
                 email: EMAIL,
                 sameAs: [INSTAGRAM_URL],
-                contactPoint: {'@type': 'ContactPoint', contactType: 'customer service', email: EMAIL, url: new URL('/contact', site).href, availableLanguage: ['en', 'el']},
+                contactPoint: {'@type': 'ContactPoint', contactType: 'customer service', email: EMAIL, url: new URL(localPath(lang, '/contact'), site).href, availableLanguage: ['en', 'el']},
                 address: {'@type': 'PostalAddress', addressLocality: 'Athens', addressCountry: 'GR'},
             },
-            {'@type': 'WebSite', '@id': `${home}#website`, name: BRAND, url: home, description: DESCRIPTION, publisher: brand},
+            {'@type': 'WebSite', '@id': `${home}#website`, name: BRAND, url: home, inLanguage: ['en', 'el'], description: DESCRIPTION[lang], publisher: brand},
             {
                 '@type': 'ItemList',
-                name: `${BRAND} designs`,
+                name: `${BRAND}: ${ui(lang).designs}`,
                 numberOfItems: products.length,
                 itemListElement: products.map((p, i) => ({
                     '@type': 'ListItem',
@@ -39,10 +46,10 @@ export const structuredData = (site: URL, products: Product[]) => {
                         name: p.title,
                         description: p.description,
                         // no `image`: machines get the words, not the artwork
-                        artform: categoryName(p),
+                        artform: categoryName(lang, p),
                         creator: brand,
                         copyrightHolder: brand,
-                        usageInfo: new URL('/terms', site).href,
+                        usageInfo: new URL(localPath(lang, '/terms'), site).href,
                     },
                 })),
             },

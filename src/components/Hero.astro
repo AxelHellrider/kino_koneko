@@ -3,11 +3,13 @@ import {SwiperWrapper, Swiper} from "astro-swiper";
 import {Icon} from "astro-icon/components";
 import {responsiveImage, type Banner} from '../lib/sanity';
 import HeroSlide from './HeroSlide.astro';
+import {langOf, ui} from '../i18n';
 
 interface Props {
     banners: Banner[];
 }
 const {banners} = Astro.props;
+const t = ui(langOf(Astro.currentLocale));
 const figures = await Promise.all(banners.map((b) => responsiveImage(b.figure, [480, 800, 1200])));
 const swiperOptions = {
     autoplay: {delay: 7500},
@@ -19,7 +21,7 @@ const swiperOptions = {
 
 <section id="top" class="relative h-full w-full text-xl">
     <Swiper class="size-full" options={swiperOptions}
-            role="region" aria-roledescription="carousel" aria-label="Featured banners">
+            role="region" aria-roledescription="carousel" aria-label={t.banners}>
         <SwiperWrapper class="touch-pan-x">
             {banners.map((b, i) => (
                 <HeroSlide banner={b} index={i} total={banners.length} eager={i === 0}
@@ -28,7 +30,8 @@ const swiperOptions = {
         </SwiperWrapper>
     </Swiper>
     {banners.length > 1 && (
-        <button type="button" data-hero-pause aria-pressed="false" aria-label="Pause banner rotation"
+        <button type="button" data-hero-pause aria-pressed="false" aria-label={t.pauseBanners}
+                data-pause-label={t.pauseBanners} data-play-label={t.playBanners}
                 class="group absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-40 grid size-11 place-items-center rounded-full border border-pink-200 bg-white/50 text-ink backdrop-blur-sm">
             <Icon name="pixelarticons:pause" aria-hidden="true" focusable="false" class="size-6 group-aria-pressed:hidden"/>
             <Icon name="pixelarticons:play" aria-hidden="true" focusable="false" class="hidden size-6 group-aria-pressed:block"/>

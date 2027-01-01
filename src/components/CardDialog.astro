@@ -1,5 +1,8 @@
 ---
 import {Icon} from 'astro-icon/components';
+import {langOf, ui} from '../i18n';
+
+const t = ui(langOf(Astro.currentLocale));
 ---
 
 <!--
@@ -23,12 +26,12 @@ import {Icon} from 'astro-icon/components';
              class="text-panel relative flex min-h-0 w-full max-w-md flex-col side:max-h-[80dvh] side:max-w-lg side:flex-1">
             <div class="flex items-start justify-between gap-3 p-4 pb-2 lg:p-6 lg:pb-3">
                 <h2 id="card-dialog-title" data-card-title class="retro-heading min-w-0 pt-1 text-lg leading-tight wrap-break-word lg:text-2xl"></h2>
-                <button type="button" data-card-close aria-label="Close card"
+                <button type="button" data-card-close aria-label={t.closeCard}
                         class="-mr-1 -mt-1 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-ink bg-white hover:bg-page">
                     <Icon name="pixelarticons:close" aria-hidden="true" focusable="false" class="size-6"/>
                 </button>
             </div>
-            <div data-card-scroll tabindex="0" role="region" aria-label="Description"
+            <div data-card-scroll tabindex="0" role="region" aria-label={t.description}
                  class="min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 pb-4 lg:px-6 lg:pb-6">
                 <p data-card-desc class="whitespace-pre-line text-sm leading-relaxed wrap-break-word lg:text-base"></p>
             </div>

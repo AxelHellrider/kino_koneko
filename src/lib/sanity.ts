@@ -1,4 +1,5 @@
 import {getImage} from "astro:assets";
+import type {Lang} from "../i18n";
 import {sanityClient} from "sanity:client";
 import {createImageUrlBuilder} from "@sanity/image-url";
 
@@ -39,6 +40,12 @@ export const responsiveImage = async (source: any, widths: number[]) => {
 export const getLastUpdate = () =>
     sanityClient.fetch<string | null>(`*[_type in ["product", "banner"]] | order(_updatedAt desc)[0]._updatedAt`);
 
+/** The text in the page's language, or the other language's when it hasn't been translated yet. */
+const pick = (lang: Lang, en?: string, el?: string) => {
+    const [first, second] = lang === 'el' ? [el, en] : [en, el];
+    return first?.trim() ? first : second;
+};
+
 // ---------- Products ----------
 
 export interface Colorway {
@@ -62,6 +69,7 @@ export interface Product {
     category: 'tee' | 'postcard' | 'poster' | 'sticker';
     main_artwork: any;
     description?: string;
+    descriptionEl?: string;
     order?: number;
     designs: Design[];
 }
@@ -69,7 +77,7 @@ export interface Product {
 /** Products by `order` ascending; unordered ones go last, oldest first. */
 const PRODUCT_QUERY = `
   *[_type == "product"] | order(coalesce(order, 999999) asc, _createdAt asc) {
-    _id, title, category, main_artwork, description, order,
+    _id, title, category, main_artwork, description, descriptionEl, order,
     designs[]{
       name, artwork, availability, availabilityNote,
       colorways[]{ colorName, colorHex, mockup, extraImages }
@@ -77,17 +85,21 @@ const PRODUCT_QUERY = `
   }
 `;
 
-export const getProducts = () => sanityClient.fetch<Product[]>(PRODUCT_QUERY);
+export const getProducts = async (lang: Lang) =>
+    (await sanityClient.fetch<Product[]>(PRODUCT_QUERY)).map((p) => ({...p, description: pick(lang, p.description, p.descriptionEl)}));
 
 // ---------- Banners ----------
 
 export interface Banner {
     _id: string;
     title: string;
+    titleEl?: string;
     description?: string;
+    descriptionEl?: string;
     background?: any;
     figure: any;
     linkLabel?: string;
+    linkLabelEl?: string;
     linkHref?: string;
     figureSide?: 'left' | 'right';
     figureSideApplyTo?: 'both' | 'desktop' | 'mobile';
@@ -117,10 +129,10 @@ export interface Banner {
 
 const BANNER_QUERY = `
   *[_type == "banner" && active != false] | order(order asc) {
-    _id, title, description,
+    _id, title, titleEl, description, descriptionEl,
     background{ ..., "alt": alt },
     figure{ ..., "alt": alt },
-    linkLabel, linkHref,
+    linkLabel, linkLabelEl, linkHref,
     figureSide, figureSideApplyTo, figureAnimation,
     titleColor{hex}, titleShadowColor{hex}, bodyColorMode, bodyColor{hex},
     buttonShape, buttonColor{hex}, buttonTextColor{hex},
@@ -128,4 +140,10 @@ const BANNER_QUERY = `
   }
 `;
 
-export const getBanners = () => sanityClient.fetch<Banner[]>(BANNER_QUERY);
+export const getBanners = async (lang: Lang) =>
+    (await sanityClient.fetch<Banner[]>(BANNER_QUERY)).map((b) => ({
+        ...b,
+        title: pick(lang, b.title, b.titleEl) ?? '',
+        description: pick(lang, b.description, b.descriptionEl),
+        linkLabel: pick(lang, b.linkLabel, b.linkLabelEl),
+    }));

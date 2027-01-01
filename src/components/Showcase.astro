@@ -1,4 +1,5 @@
 ---
+import {fill, langOf, ui} from '../i18n';
 import type {Product} from '../lib/sanity';
 import Section from './Section.astro';
 import TarotCard from './TarotCard.astro';
@@ -12,16 +13,17 @@ interface Props {
     products: Product[];
 }
 const {products} = Astro.props;
+const t = ui(langOf(Astro.currentLocale));
 
 const deckCard = 'absolute inset-0 rounded-[4%/2.4%]';
 const deckLayer = `${deckCard} border-2 border-ink bg-[#CDB4FF]`;
 ---
 
-<Section id="designs" label="Designs" class="flex-col items-center gap-6 overflow-y-auto overscroll-contain touch-pan-y">
-    <h2 data-anim="text" class="retro-heading mt-6 rounded-xl bg-white/90 px-5 py-2 text-2xl lg:text-3xl">Pick a card</h2>
+<Section id="designs" label={t.designs} class="flex-col items-center gap-6 overflow-y-auto overscroll-contain touch-pan-y">
+    <h2 data-anim="text" class="retro-heading mt-6 rounded-xl bg-white/90 px-5 py-2 text-2xl lg:text-3xl">{t.pickACard}</h2>
 
     {products.length > 0 && (
-        <div data-deck-root class="flex w-full max-w-6xl flex-col items-center gap-8">
+        <div data-deck-root data-text={JSON.stringify(t.deck)} class="flex w-full max-w-6xl flex-col items-center gap-8">
 
             <!-- the deck -->
             <div data-anim="text" class="flex flex-col items-center gap-3">
@@ -40,8 +42,8 @@ const deckLayer = `${deckCard} border-2 border-ink bg-[#CDB4FF]`;
                     </span>
                 </button>
                 <p class="rounded-xl bg-white/90 px-4 py-2 text-center text-sm font-semibold">
-                    <span id="deck-label" data-deck-label>Tap the deck to draw a card</span>
-                    <span class="block text-xs opacity-70" data-deck-count></span>
+                    <span id="deck-label" data-deck-label>{t.deck.first}</span>
+                    <span class="block text-xs opacity-70" data-deck-count>{fill(t.deck.count, {left: products.length, total: products.length})}</span>
                     <!-- announced to screen readers when a card is drawn -->
                     <span class="sr-only" role="status" data-deck-status></span>
                 </p>

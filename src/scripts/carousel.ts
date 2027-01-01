@@ -15,7 +15,7 @@ export const initCarousel = () => {
         if (!autoplay) return;
         paused ? autoplay.stop() : autoplay.start();
         btn.setAttribute('aria-pressed', String(paused));
-        btn.setAttribute('aria-label', paused ? 'Play banner rotation' : 'Pause banner rotation');
+        btn.setAttribute('aria-label', (paused ? btn.dataset.playLabel : btn.dataset.pauseLabel) ?? '');
     };
 
     btn.addEventListener('click', () => setPaused(btn.getAttribute('aria-pressed') !== 'true'));

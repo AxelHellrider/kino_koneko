@@ -1,6 +1,7 @@
 ---
 import {aspectOf, responsiveImage, type Product} from '../lib/sanity';
 import {cardStyle, numeralFor} from '../lib/tarot';
+import {fill, langOf, ui} from '../i18n';
 import frame from '../assets/card-frame.webp';
 
 interface Props {
@@ -43,7 +44,7 @@ const aspect = p.main_artwork ? aspectOf(p.main_artwork) : 0.75;
     {p.description && <p hidden data-card-text>{p.description}</p>}
 
     <!-- one real button covers the card -->
-    <button type="button" data-card-btn aria-haspopup="dialog" aria-label={`View design: ${p.title}`}
+    <button type="button" data-card-btn aria-haspopup="dialog" aria-label={fill(ui(langOf(Astro.currentLocale)).viewDesign, {title: p.title})}
             class="absolute inset-0 z-10 cursor-pointer touch-manipulation rounded-[4%/2.4%] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink">
     </button>
 </article>

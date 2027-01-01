@@ -10,8 +10,10 @@ export default defineConfig({
     // public address: used for the canonical link and social previews
     // (also written in public/robots.txt, public/sitemap.xml and public/.htaccess)
     site: 'https://kinokoneko.art',
-    // 404.html, 500.html, ... (flat files), so the server's ErrorDocument paths stay simple
-    build: {format: 'file'},
+    // files mirror src/pages: 404.html, about.html, el/index.html, ... so the paths in .htaccess stay simple
+    build: {format: 'preserve'},
+    // texts are in src/i18n; Greek pages are in src/pages/el
+    i18n: {locales: ['en', 'el'], defaultLocale: 'en'},
     security: {
         // hashes every inline script Astro emits; anything injected is blocked
         csp: {
@@ -54,6 +56,16 @@ export default defineConfig({
             provider: fontProviders.fontsource(),
             weights: ["400"],
             subsets: ["latin", "latin-ext", "greek"],
+            fallbacks: ["sans-serif"],
+        },
+        {
+            // running text on the Greek pages: Dela Gothic One draws a lowercase chi like a capital one
+            name: "Commissioner",
+            cssVariable: "--font-greek-text",
+            provider: fontProviders.fontsource(),
+            weights: ["700", "900"],
+            styles: ["normal"],
+            subsets: ["latin", "greek"],
             fallbacks: ["sans-serif"],
         },
     ],

@@ -29,8 +29,13 @@
     font-family: var(--font-retro-pop, 'sans-serif'), sans-serif;
 }
 
+:lang(el) {
+    font-family: var(--font-greek-text, sans-serif), sans-serif;
+}
+
 /* Shared headline look: heavy italic caps with a lilac drop shadow */
 @utility retro-heading {
+    font-family: var(--font-retro-pop, sans-serif), sans-serif;
     font-weight: 900;
     font-style: italic;
     text-transform: uppercase;

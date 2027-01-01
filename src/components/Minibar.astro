@@ -1,11 +1,23 @@
 ---
 import {Icon} from "astro-icon/components";
+import LanguageSwitch from "./LanguageSwitch.astro";
+import {langOf, localPath, ui} from "../i18n";
+
+interface Props {
+    /** English path of the current page, for the language switch */
+    path?: string;
+}
+const {path} = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+const home = localPath(lang, '/');
+const other = lang === 'en' ? 'el' : 'en';
 
 const navMap = [
-    {icon: 'pixelarticons:home', label: 'Home', anchor: '/#top'},
-    {icon: 'pixelarticons:info-box', label: 'About', anchor: '/#about'},
-    {icon: 'pixelarticons:shirt', label: 'Designs', anchor: '/#designs'},
-    {icon: 'pixelarticons:chat', label: 'Ask me', anchor: '/#askme'},
+    {icon: 'pixelarticons:home', label: t.home, anchor: `${home}#top`},
+    {icon: 'pixelarticons:info-box', label: t.about, anchor: `${home}#about`},
+    {icon: 'pixelarticons:shirt', label: t.designs, anchor: `${home}#designs`},
+    {icon: 'pixelarticons:chat', label: t.askMe, anchor: `${home}#askme`},
 ];
 ---
 
@@ -15,7 +27,7 @@ const navMap = [
   hover, when the ribbon is clicked or tapped (touch tablets have no hover; src/scripts/menu.ts), or
   when a link gets keyboard focus.
 -->
-<nav aria-label="Main" data-menu data-open="false"
+<nav aria-label={t.nav} data-menu data-open="false"
      class="fixed z-100
             max-lg:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:left-1/2 max-lg:-translate-x-1/2 max-lg:w-[min(21rem,calc(100vw-2rem))]
             lg:top-1/2 lg:right-0 lg:flex lg:items-stretch lg:-translate-y-1/2 lg:translate-x-[calc(100%-2rem)]
@@ -25,8 +37,8 @@ const navMap = [
     <!-- part of the same panel, tinted so it reads as a handle -->
     <button type="button" data-menu-btn aria-expanded="false" aria-controls="menu-links"
           class="max-lg:hidden flex w-8 cursor-pointer touch-manipulation shrink-0 items-center justify-center rounded-l-[calc(1.5rem-1px)] bg-lilac-purple/40 py-4
-                 text-[11px] font-black tracking-[0.3em] text-ink [writing-mode:vertical-rl]">
-        MENU
+                 text-[11px] font-black uppercase tracking-[0.3em] text-ink [writing-mode:vertical-rl]">
+        {t.menu}
     </button>
     <ul id="menu-links" class="flex flex-row gap-2 max-lg:justify-around max-lg:rounded-full max-lg:border max-lg:border-pink-200 max-lg:bg-white/70 max-lg:p-3 max-lg:backdrop-blur-sm lg:flex-col lg:p-3">
         {navMap.map(({icon, label, anchor}) => (
@@ -36,5 +48,13 @@ const navMap = [
                 </a>
             </li>
         ))}
+        <!-- phones and portrait tablets: the other language is the last item of the bar -->
+        <li class="lg:hidden">
+            <a href={localPath(other, path ?? '/')} hreflang={other} lang={other} data-lang-link
+               aria-label={`${ui(other).langShort}: ${ui(other).langName}`}
+               class="-m-1.5 grid size-11 place-items-center rounded-full text-base font-black">{ui(other).langShort}</a>
+        </li>
     </ul>
 </nav>
+<!-- desktop: always visible in the corner -->
+<LanguageSwitch path={path} class="fixed right-4 top-4 z-90 max-lg:hidden"/>

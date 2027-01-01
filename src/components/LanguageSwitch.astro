@@ -1,0 +1,25 @@
+---
+import {LANGS, langOf, localPath, ui} from '../i18n';
+
+interface Props {
+    /** English path of the current page */
+    path?: string;
+    class?: string;
+}
+const {path = '/', class: className} = Astro.props;
+const lang = langOf(Astro.currentLocale);
+---
+
+<!-- plain links to the same page in the other language; src/scripts/menu.ts adds the section on screen -->
+<nav aria-label={ui(lang).language}
+     class:list={['rounded-full border border-pink-200 bg-white/90 p-1 text-sm font-black text-ink', className]}>
+    <ul class="flex">
+        {LANGS.map((code) => (
+            <li>
+                <a href={localPath(code, path)} hreflang={code} lang={code} data-lang-link
+                   aria-label={`${ui(code).langShort}: ${ui(code).langName}`} aria-current={code === lang ? 'true' : undefined}
+                   class="grid h-8 min-w-10 place-items-center rounded-full px-2 aria-[current=true]:bg-lilac-purple/50 hover:bg-page">{ui(code).langShort}</a>
+            </li>
+        ))}
+    </ul>
+</nav>

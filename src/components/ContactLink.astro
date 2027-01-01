@@ -1,5 +1,6 @@
 ---
 import type {HTMLAttributes} from 'astro/types';
+import {langOf, ui} from '../i18n';
 
 type Props = HTMLAttributes<'a'>;
 const {href = '', class: className, ...rest} = Astro.props;
@@ -13,5 +14,5 @@ const external = href.startsWith('http');
    class:list={['font-black underline decoration-2 underline-offset-4 break-all', className]}
    {...rest}>
     <slot/>
-    {external && <span class="sr-only"> (opens in a new tab)</span>}
+    {external && <span class="sr-only"> {ui(langOf(Astro.currentLocale)).newTab}</span>}
 </a>

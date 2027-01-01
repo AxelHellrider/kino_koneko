@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import About from './About.astro';
+import {PAGE_COLOR} from '../lib/page';
+import {langOf, ui} from '../i18n';
+
+const t = ui(langOf(Astro.currentLocale));
+---
+
+<BaseLayout title={`${t.about} - Kino Koneko`} canonicalPath="/about" themeColor={PAGE_COLOR} description={t.aboutDescription}>
+    <About heading="h1"/>
+</BaseLayout>

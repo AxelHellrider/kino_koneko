@@ -3,26 +3,30 @@ import {Font} from "astro:assets";
 import '../styles/global.css';
 import Minibar from "../components/Minibar.astro";
 import {DESCRIPTION} from "../lib/brand";
+import {LANGS, langOf, localPath, ui} from "../i18n";
 
 interface Props {
     title?: string;
     /** Tints the mobile browser's status bar area; also the page background behind it. */
     themeColor?: string;
-    /** Site path of a page search engines should list, e.g. "/". Leave out (error pages) to keep it unlisted. */
+    /** English path of a page search engines should list, e.g. "/about". Leave out (error pages) to keep it unlisted. */
     canonicalPath?: string;
     /** for search results and link previews */
     description?: string;
     /** schema.org data about the page (JSON-LD) */
     structuredData?: object;
 }
-const {title = 'Kino Koneko', themeColor = '#ffffff', canonicalPath, description = DESCRIPTION, structuredData} = Astro.props;
+const {title = 'Kino Koneko', themeColor = '#ffffff', canonicalPath, description, structuredData} = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const summary = description ?? DESCRIPTION[lang];
+const href = (code: typeof lang) => new URL(localPath(code, canonicalPath!), Astro.site).href;
 
-const canonical = canonicalPath && new URL(canonicalPath, Astro.site).href;
+const canonical = canonicalPath && href(lang);
 const shareImage = new URL('/og-image.jpg', Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en" class="h-full touch-pan-x overscroll-none motion-safe:scroll-smooth lg:touch-auto lg:overflow-hidden" style={`background:${themeColor}`}>
+<html lang={lang} class="h-full touch-pan-x overscroll-none motion-safe:scroll-smooth lg:touch-auto lg:overflow-hidden" style={`background:${themeColor}`}>
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -35,23 +39,29 @@ const shareImage = new URL('/og-image.jpg', Astro.site).href;
     <!-- bump ?v= when the logo changes: browsers hold on to old favicons -->
     <meta name="generator" content={Astro.generator}/>
     <Font cssVariable="--font-retro-pop"/>
+    <Font cssVariable="--font-greek-text"/>
     <title>{title}</title>
     {canonical && (
-        <meta name="description" content={description}/>
+        <>
+        <meta name="description" content={summary}/>
         <link rel="canonical" href={canonical}/>
+        {LANGS.map((code) => <link rel="alternate" hreflang={code} href={href(code)}/>)}
+        <link rel="alternate" hreflang="x-default" href={href('en')}/>
+        <meta property="og:locale" content={lang === 'el' ? 'el_GR' : 'en_US'}/>
         <meta property="og:type" content="website"/>
         <meta property="og:site_name" content="Kino Koneko"/>
         <meta property="og:title" content={title}/>
-        <meta property="og:description" content={description}/>
+        <meta property="og:description" content={summary}/>
         <meta property="og:url" content={canonical}/>
         <meta property="og:image" content={shareImage}/>
         <meta property="og:image:width" content="1200"/>
         <meta property="og:image:height" content="630"/>
         <meta property="og:image:alt" content="Kino Koneko logo on a sky blue background with pink flowers"/>
         <meta name="twitter:card" content="summary_large_image"/>
+        </>
     )}
     {structuredData && (
-        <link rel="alternate" type="text/markdown" href="/index.md" title="This page as Markdown"/>
+        <link rel="alternate" type="text/markdown" href={localPath(lang, '/index.md')} title="This page as Markdown"/>
         <link rel="describedby" type="text/plain" href="/llms.txt" title="Summary for AI assistants"/>
         <!-- "<" is escaped so text from the CMS can't close the script tag -->
         <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}/>
@@ -60,9 +70,9 @@ const shareImage = new URL('/og-image.jpg', Astro.site).href;
 <body class="h-full lg:fixed lg:inset-0 lg:overflow-hidden">
 <a href="#content"
    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-200 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-black focus:text-ink">
-    Skip to content
+    {ui(lang).skip}
 </a>
-<Minibar/>
+<Minibar path={canonicalPath}/>
 <!-- No hand-scrolling: on touch screens `touch-pan-x` (html) blocks vertical swipes, on desktop the
      page is locked outright. Either way it only moves when a Minibar link is used. -->
 <main id="content" tabindex="-1" class="outline-none h-full lg:overflow-y-hidden lg:motion-safe:scroll-smooth">

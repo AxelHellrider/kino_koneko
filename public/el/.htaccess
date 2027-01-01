@@ -1,0 +1,7 @@
+# The Greek home page points to its own Markdown version. Everything else comes from the main .htaccess
+# (do not add Rewrite rules here: they would replace the AI-crawler blocks).
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.html$">
+        Header set Link "</el/index.md>; rel=alternate; type=text/markdown, </llms.txt>; rel=describedby; type=text/plain, </el/terms>; rel=terms-of-service, </sitemap.xml>; rel=sitemap"
+    </FilesMatch>
+</IfModule>
