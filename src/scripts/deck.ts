@@ -1,5 +1,3 @@
-import {setFlipped} from './tarot';
-
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /**
@@ -15,6 +13,7 @@ export const initDeck = (root: HTMLElement) => {
     const status = root.querySelector<HTMLElement>('[data-deck-status]');
     const layers = [...root.querySelectorAll<HTMLElement>('[data-deck-layer]')];
     const cards = [...root.querySelectorAll<HTMLElement>('[data-spread] > [data-tarot]')];
+    const scroller = root.closest('section')!;
     let drawn = 0;
 
     const render = () => {
@@ -53,15 +52,15 @@ export const initDeck = (root: HTMLElement) => {
         // announced to screen readers
         if (status) status.textContent = `Drew ${card.querySelector('h3')?.textContent?.trim() ?? 'a card'}. ${cards.length - drawn} left.`;
         if (!reduceMotion.matches) animateDraw(card);
-        // keep the new card in view on small screens
-        card.scrollIntoView({behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest'});
+        // keep the new card in view on small screens. Only this section scrolls: scrollIntoView would
+        // also move the page, which could leave it stuck between two sections.
+        const view = scroller.getBoundingClientRect();
+        const below = card.getBoundingClientRect().bottom + parseFloat(getComputedStyle(scroller).paddingBottom) - view.bottom;
+        if (below > 0) scroller.scrollBy({top: below, behavior: reduceMotion.matches ? 'auto' : 'smooth'});
     };
 
     const reset = () => {
-        cards.forEach((card) => {
-            card.hidden = true;
-            setFlipped(card, false);
-        });
+        cards.forEach((card) => (card.hidden = true));
         drawn = 0;
         render();
         if (status) status.textContent = 'Cards put back in the deck.';
@@ -73,8 +72,8 @@ export const initDeck = (root: HTMLElement) => {
     // hidden cards' lazy images never load, so fetch them quietly once the page is idle
     const preload = () =>
         cards.forEach((card) => {
-            const img = card.querySelector('img');
-            if (img) Object.assign(new Image(), {srcset: img.srcset, sizes: img.sizes, src: img.currentSrc || img.src});
+            const img = card.querySelector<HTMLImageElement>('[data-art]');
+            if (img) Object.assign(new Image(), {sizes: img.sizes, srcset: img.srcset, src: img.currentSrc || img.src});
         });
     'requestIdleCallback' in window ? requestIdleCallback(preload) : setTimeout(preload, 2000);
     btn.addEventListener('click', () => (drawn >= cards.length ? reset() : draw()));

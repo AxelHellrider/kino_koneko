@@ -2,7 +2,9 @@
 import {getProducts} from '../lib/sanity';
 import Section from './Section.astro';
 import TarotCard from './TarotCard.astro';
+import CardDialog from './CardDialog.astro';
 import frame from '../assets/card-frame.webp';
+import logo from '../assets/logo.webp';
 
 // already ordered by `order` ascending, so the first card drawn is the lowest order
 const products = await getProducts();
@@ -20,7 +22,7 @@ const deckLayer = `${deckCard} border-2 border-ink bg-[#CDB4FF]`;
             <!-- the deck -->
             <div data-anim="text" class="flex flex-col items-center gap-3">
                 <button type="button" data-deck-btn aria-labelledby="deck-label"
-                        class="group relative aspect-[811/1367] w-28 touch-manipulation sm:w-36
+                        class="group relative aspect-[811/1367] w-24 cursor-pointer touch-manipulation lg:w-28
                                focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-ink">
                     <span data-deck-layer class:list={[deckLayer, 'translate-1.5']}></span>
                     <span data-deck-layer class:list={[deckLayer, 'translate-1']}></span>
@@ -30,7 +32,7 @@ const deckLayer = `${deckCard} border-2 border-ink bg-[#CDB4FF]`;
                               'bg-[repeating-linear-gradient(45deg,#FFB3D9_0_10px,#FFD6EC_10px_20px)]',
                               'group-data-[empty=true]:bg-none group-data-[empty=true]:bg-white group-data-[empty=true]:opacity-60']}>
                         <img src={frame.src} width={frame.width} height={frame.height} alt="" class="absolute inset-0 size-full max-w-none"/>
-                        <span aria-hidden="true" class="relative">☾</span>
+                        <img src={logo.src} width={logo.width} height={logo.height} alt="" class="relative h-auto w-[66%] max-w-none rounded-2xl bg-white/85 p-1"/>
                     </span>
                 </button>
                 <p class="rounded-xl bg-white/90 px-4 py-2 text-center text-sm font-semibold">
@@ -43,12 +45,14 @@ const deckLayer = `${deckCard} border-2 border-ink bg-[#CDB4FF]`;
 
             <!-- drawn cards -->
             <div data-spread
-                 class="grid w-full grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-8">
+                 class="flex w-full flex-wrap justify-center gap-x-4 gap-y-6 sm:gap-6">
                 {products.map((p, i) => <TarotCard product={p} index={i} eager={i === 0}/>)}
             </div>
         </div>
     )}
 </Section>
+
+<CardDialog/>
 
 <script>
     import {initDeck} from '../scripts/deck';

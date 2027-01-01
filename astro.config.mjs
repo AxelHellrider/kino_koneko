@@ -34,7 +34,7 @@ export default defineConfig({
     integrations: [
         icon({
             include: {
-                pixelarticons: ["home", "info-box", "shirt", "chat", "pause", "play"]
+                pixelarticons: ["home", "info-box", "shirt", "chat", "pause", "play", "close"]
             },
         }),
         sanity({

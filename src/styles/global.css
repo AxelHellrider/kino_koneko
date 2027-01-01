@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "./banner.css";
 
+/* wide or landscape screens: an opened card sits beside its description (see CardDialog.astro) */
+@custom-variant side {
+    @media (min-width: 64rem), (orientation: landscape) {
+        @slot;
+    }
+}
+
 @theme {
     /* Color vars */
     --color-lilac-purple: var(--color-purple-300);

@@ -61,10 +61,13 @@ const shareImage = new URL('/og-image.jpg', Astro.site).href;
     import {initThemeColor} from '../scripts/theme';
     import {initMotion} from '../scripts/motion';
     import {initCarousel} from '../scripts/carousel';
+    import {initKeepSection, initMenu} from '../scripts/menu';
 
     initThemeColor();
     initMotion();
     initCarousel();
+    initMenu();
+    initKeepSection();
 </script>
 </body>
 </html>
