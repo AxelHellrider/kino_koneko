@@ -19,8 +19,6 @@ const aspect = p.main_artwork ? aspectOf(p.main_artwork) : 0.75;
 <article data-tarot data-title={p.title} data-aspect={aspect.toFixed(4)}
          class="group @container relative aspect-[811/1367] w-36 shrink-0 sm:w-40 lg:w-44"
          style={cardStyle(index)}>
-    <h3 class="sr-only">{p.title}</h3>
-
     <div class="size-full rotate-(--tilt) transition duration-300 motion-reduce:transition-none
                 group-hover:-translate-y-2 group-hover:rotate-0">
         <div class="absolute inset-0 overflow-hidden rounded-[4%/2.4%] bg-(--c2) shadow-[4px_4px_0_var(--color-ink)]">
@@ -35,6 +33,9 @@ const aspect = p.main_artwork ? aspectOf(p.main_artwork) : 0.75;
             <div data-frame class="@container pointer-events-none absolute inset-0">
                 <img src={frame.src} width={frame.width} height={frame.height} alt="" class="absolute inset-0 size-full max-w-none"/>
                 <span aria-hidden="true" class="absolute inset-x-0 top-[1.5%] flex h-[5.5%] items-center justify-center text-[length:5cqw] font-black leading-none">{numeralFor(index)}</span>
+                <div class="absolute left-[15%] right-[15.5%] top-[87.1%] bottom-[5.6%] flex items-center justify-center text-center">
+                    <h3 class="line-clamp-2 text-[length:max(8px,5.2cqw)] font-black uppercase leading-[1.1] tracking-tight">{p.title}</h3>
+                </div>
             </div>
         </div>
     </div>
