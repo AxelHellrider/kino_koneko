@@ -11,35 +11,39 @@ export const banner = defineType({
     name: 'banner',
     type: 'document',
     title: 'Banner',
-    fieldsets: [
-        {name: 'design', title: 'Design', options: {collapsible: true, collapsed: false}},
-        {name: 'poster', title: 'Poster layout', options: {collapsible: true, collapsed: false}},
-        {name: 'figureLayout', title: 'Figure position (Classic layout)', options: {collapsible: true, collapsed: false}},
-        {name: 'figureMotion', title: 'Figure animation', options: {collapsible: true, collapsed: false}},
-        {name: 'textStyle', title: 'Text colors', options: {collapsible: true, collapsed: false}},
-        {name: 'buttonStyle', title: 'Button style', options: {collapsible: true, collapsed: false}},
+    description: 'Every banner uses the One Piece look. Only the title and figure are required; the rest fine-tunes it.',
+    groups: [
+        {name: 'content', title: 'Content', default: true},
+        {name: 'layout', title: 'Layout'},
+        {name: 'colors', title: 'Colors'},
+        {name: 'animation', title: 'Animation'},
     ],
     fields: [
         defineField({
             name: 'title',
             type: 'text',
+            group: 'content',
             rows: 3,
             description: 'One line per row. The Poster layout stacks the lines (and can color one of them).',
             validation: (r) => r.required(),
         }),
-        defineField({name: 'description', type: 'text', rows: 2}),
+        defineField({name: 'description', type: 'text', group: 'content', rows: 2}),
         defineField({
             name: 'background',
+            title: 'Background',
+            // stays an image field because existing banners store their color inside it
             type: 'image',
-            options: {hotspot: true},
+            group: 'colors',
+            description: 'Only the color below is used. Leave it empty for the One Piece parchment; the sun rays show on top of any color.',
             fields: [
-                defineField({name: 'alt', type: 'string', title: 'Alt text'}),
-                defineField({name: 'color', type: 'color', title: 'Color Pick'}),
+                defineField({name: 'alt', type: 'string', title: 'Alt text', hidden: true}),
+                defineField({name: 'color', type: 'color', title: 'Background color'}),
             ],
         }),
         defineField({
             name: 'figure',
             type: 'image',
+            group: 'content',
             description: 'Transparent PNG or WebP works best.',
             options: {hotspot: true},
             validation: (r) => r.required(),
@@ -53,30 +57,13 @@ export const banner = defineType({
             ],
         }),
 
-        // ---- Design ----
-        defineField({
-            name: 'theme',
-            title: 'Design theme',
-            type: 'string',
-            fieldset: 'design',
-            description: 'A ready-made look: colors, title style, button and background decoration. Anything you set below overrides the theme.',
-            options: {
-                list: [
-                    {title: 'None (plain)', value: 'none'},
-                    {title: 'TWEWY', value: 'twewy'},
-                    {title: 'Persona 5', value: 'persona5'},
-                    {title: 'Marvel / DC comics', value: 'comic'},
-                    {title: 'One Piece', value: 'onepiece'},
-                ],
-            },
-            initialValue: 'none',
-        }),
+        // ---- Layout ----
         defineField({
             name: 'layout',
             title: 'Layout',
             type: 'string',
-            fieldset: 'design',
-            description: 'Classic: text beside the figure. Poster: a giant word behind a centered figure, with the text at the bottom.',
+            group: 'layout',
+            description: 'Classic: text beside the figure. Poster: a tall figure with the text at the bottom and an optional giant word behind it.',
             options: {
                 list: [
                     {title: 'Classic', value: 'split'},
@@ -84,7 +71,7 @@ export const banner = defineType({
                 ],
                 layout: 'radio',
             },
-            initialValue: 'split',
+            initialValue: 'poster',
         }),
 
         // ---- Poster layout ----
@@ -92,7 +79,7 @@ export const banner = defineType({
             name: 'posterFigure',
             title: 'Figure position',
             type: 'string',
-            fieldset: 'poster',
+            group: 'layout',
             description: 'Where the figure stands. The text block moves to the other side. Works best with a tall image that runs top to bottom.',
             options: {
                 list: [
@@ -103,14 +90,14 @@ export const banner = defineType({
                 layout: 'radio',
                 direction: 'horizontal',
             },
-            initialValue: 'center',
+            initialValue: 'right',
             hidden: ({parent}) => parent?.layout !== 'poster',
         }),
         defineField({
             name: 'backdropText',
             title: 'Giant background word',
             type: 'string',
-            fieldset: 'poster',
+            group: 'layout',
             description: 'Short and in capitals works best, for example VOID ROOM.',
             validation: (r) => r.max(24),
             hidden: ({parent}) => parent?.layout !== 'poster',
@@ -119,7 +106,7 @@ export const banner = defineType({
             name: 'backdropColor',
             title: 'Giant word color',
             type: 'color',
-            fieldset: 'poster',
+            group: 'colors',
             options: colorOptions,
             validation: solidOnly,
             hidden: ({parent}) => parent?.layout !== 'poster',
@@ -129,7 +116,7 @@ export const banner = defineType({
             title: 'Small tags',
             type: 'array',
             of: [{type: 'string', validation: (r: any) => r.max(16)}],
-            fieldset: 'poster',
+            group: 'layout',
             description: 'Up to 2 small labels above the title, like CHARACTER or VOID.',
             validation: (r) => r.max(2),
             hidden: ({parent}) => parent?.layout !== 'poster',
@@ -138,7 +125,7 @@ export const banner = defineType({
             name: 'sideText',
             title: 'Vertical side text',
             type: 'string',
-            fieldset: 'poster',
+            group: 'layout',
             description: 'A short line written vertically on the right edge (any language).',
             validation: (r) => r.max(24),
             hidden: ({parent}) => parent?.layout !== 'poster',
@@ -147,7 +134,7 @@ export const banner = defineType({
             name: 'titleAccentLine',
             title: 'Title line to highlight',
             type: 'number',
-            fieldset: 'poster',
+            group: 'layout',
             description: 'Which title line gets the highlight color: 1, 2, 3. Leave empty for none.',
             validation: (r) => r.integer().min(1).max(3),
             hidden: ({parent}) => parent?.layout !== 'poster',
@@ -156,7 +143,7 @@ export const banner = defineType({
             name: 'titleAccentColor',
             title: 'Highlight color',
             type: 'color',
-            fieldset: 'poster',
+            group: 'colors',
             options: colorOptions,
             validation: solidOnly,
             hidden: ({parent}) => parent?.layout !== 'poster',
@@ -167,7 +154,7 @@ export const banner = defineType({
             name: 'figureSide',
             title: 'Figure side',
             type: 'string',
-            fieldset: 'figureLayout',
+            group: 'layout',
             description: 'Classic layout only. Desktop: the figure sits left or right of the text. Mobile: it is aligned left or right under the text.',
             options: {list: [{title: 'Left', value: 'left'}, {title: 'Right', value: 'right'}], layout: 'radio', direction: 'horizontal'},
             initialValue: 'right',
@@ -177,7 +164,7 @@ export const banner = defineType({
             name: 'figureSideApplyTo',
             title: 'Apply the side to',
             type: 'string',
-            fieldset: 'figureLayout',
+            group: 'layout',
             description: 'Devices that use the side above. The other devices keep the default layout (right on desktop, centered on mobile).',
             options: {
                 list: [
@@ -197,8 +184,8 @@ export const banner = defineType({
             name: 'figureAnimation',
             title: 'Animation',
             type: 'object',
-            fieldset: 'figureMotion',
-            description: "Plays every time this banner comes into view. Leave empty to use the theme's feel (or a smooth slide-in).",
+            group: 'animation',
+            description: "Plays every time this banner comes into view. Leave empty for the default smooth slide-in.",
             options: {columns: 2},
             fields: [
                 defineField({
@@ -270,7 +257,8 @@ export const banner = defineType({
             name: 'titleColor',
             title: 'Title text color',
             type: 'color',
-            fieldset: 'textStyle',
+            description: 'Leave empty for the One Piece red.',
+            group: 'colors',
             options: colorOptions,
             validation: solidOnly,
         }),
@@ -278,7 +266,8 @@ export const banner = defineType({
             name: 'titleShadowColor',
             title: 'Title text shadow color',
             type: 'color',
-            fieldset: 'textStyle',
+            description: 'Leave empty for the One Piece brown.',
+            group: 'colors',
             options: colorOptions,
             validation: solidOnly,
         }),
@@ -286,8 +275,8 @@ export const banner = defineType({
             name: 'bodyColorMode',
             title: 'Body text color',
             type: 'string',
-            fieldset: 'textStyle',
-            description: 'Applies to the description and the button, not the title.',
+            group: 'colors',
+            description: 'Applies to the description and small texts, not the title or the button. Brown when no colors are set.',
             options: {
                 list: [
                     {title: 'Same as title', value: 'same'},
@@ -302,7 +291,7 @@ export const banner = defineType({
             name: 'bodyColor',
             title: 'Custom body text color',
             type: 'color',
-            fieldset: 'textStyle',
+            group: 'colors',
             options: colorOptions,
             validation: solidOnly,
             hidden: ({parent}) => parent?.bodyColorMode !== 'custom',
@@ -310,44 +299,26 @@ export const banner = defineType({
 
         // ---- Button style ----
         defineField({
-            name: 'buttonTheme',
-            title: 'Button theme',
-            type: 'string',
-            fieldset: 'buttonStyle',
-            description: "The look of the button: colors, outline, shadow and tilt. 'Match the design theme' follows the banner's theme; pick another to mix, for example a plain banner with a TWEWY button.",
-            options: {
-                list: [
-                    {title: 'Match the design theme', value: 'match'},
-                    {title: 'None (plain white)', value: 'none'},
-                    {title: 'TWEWY (yellow, ink outline)', value: 'twewy'},
-                    {title: 'Persona 5 (black, white edge)', value: 'persona5'},
-                    {title: 'Marvel / DC comics (red, black outline)', value: 'comic'},
-                    {title: 'One Piece (red, brown edge)', value: 'onepiece'},
-                ],
-            },
-        }),
-        defineField({
             name: 'buttonShape',
             title: 'Button shape',
             type: 'string',
-            fieldset: 'buttonStyle',
-            description: 'Applies to the button below (it only shows when the banner has a link). "Match the theme" uses the shape that suits the button theme.',
+            group: 'colors',
+            description: 'The button only shows when the banner has a link.',
             options: {
                 list: [
-                    {title: 'Match the theme', value: 'match'},
+                    {title: 'Default (pill)', value: 'match'},
                     {title: 'Classic (square edges)', value: 'classic'},
                     {title: 'Semi-rounded', value: 'semi'},
-                    {title: 'Rounded (pill)', value: 'rounded'},
-                    {title: 'Action (slanted, TWEWY-style)', value: 'action'},
                 ],
                 layout: 'radio',
             },
-        }),        defineField({
+        }),
+        defineField({
             name: 'buttonColor',
             title: 'Button fill color',
             type: 'color',
-            fieldset: 'buttonStyle',
-            description: "Leave empty to use the button theme's color (white if there is none).",
+            group: 'colors',
+            description: "Leave empty for the One Piece red.",
             options: colorOptions,
             validation: solidOnly,
         }),
@@ -355,31 +326,46 @@ export const banner = defineType({
             name: 'buttonTextColor',
             title: 'Button text color',
             type: 'color',
-            fieldset: 'buttonStyle',
-            description: "Leave empty to use the button theme's color (dark ink if there is none).",
+            group: 'colors',
+            description: "Leave empty for the One Piece cream.",
             options: colorOptions,
             validation: solidOnly,
         }),
 
-        defineField({name: 'linkLabel', type: 'string', title: 'Button label'}),
+        defineField({name: 'linkLabel', type: 'string', group: 'content', title: 'Button label'}),
         defineField({
             name: 'linkHref',
             type: 'string',
+            group: 'content',
             title: 'Button link',
             description: 'For example #shop, or a full URL.',
         }),
         defineField({
             name: 'order',
             type: 'number',
+            group: 'content',
             description: 'Lower numbers show first.',
             initialValue: 10,
         }),
         defineField({
             name: 'active',
             type: 'boolean',
+            group: 'content',
             title: 'Show on site',
             initialValue: true,
         }),
+
+        // Retired style pickers. Hidden, and ignored by the site; they only stay here so banners
+        // saved with them don't show an "unknown field" warning.
+        ...['theme', 'buttonTheme'].map((name) =>
+            defineField({
+                name,
+                type: 'string',
+                hidden: true,
+                readOnly: true,
+                deprecated: {reason: 'Every banner uses the One Piece look.'},
+            }),
+        ),
     ],
     orderings: [{title: 'Display order', name: 'order', by: [{field: 'order', direction: 'asc'}]}],
     preview: {
