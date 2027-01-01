@@ -7,6 +7,9 @@ import icon from "astro-icon";
 
 // https://astro.build/config
 export default defineConfig({
+    // public address: used for the canonical link and social previews
+    // (also written in public/robots.txt, public/sitemap.xml and public/.htaccess)
+    site: 'https://kinokoneko.art',
     // 404.html, 500.html, ... (flat files), so the server's ErrorDocument paths stay simple
     build: {format: 'file'},
     security: {

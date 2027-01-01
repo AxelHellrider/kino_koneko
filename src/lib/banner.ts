@@ -1,6 +1,5 @@
 import type {Banner} from './sanity';
 import {safeHex} from './color';
-import {PRESETS, THEMES, presetOf, themeOf, type Theme} from './themes';
 
 /**
  * Turns the banner's CMS fields into things the Hero can render safely: CSS variables,
@@ -12,6 +11,16 @@ import {PRESETS, THEMES, presetOf, themeOf, type Theme} from './themes';
 const solid = (c?: {hex?: string; isGradient?: boolean}) =>
     c && !c.isGradient ? safeHex(c) : undefined;
 
+/** What a banner looks like when its fields are left empty: the One Piece style (src/styles/banner.css). */
+export const BANNER_EDGE = '#f1dca3'; // parchment color at the slide's edges, also tints the mobile status bar
+const MOTION = {type: 'slide-fade', direction: 'auto', ease: 'power3.out', duration: 1000, delay: 120} as const;
+
+const isLight = (hex: string) => {
+    const full = hex.length < 6 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1);
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+    return 0.299 * r + 0.587 * g + 0.114 * b > 186;
+};
+
 /** `--title-color`, `--title-shadow`, `--body-color` (only the ones that are set). */
 export const bannerTextVars = (b: Banner) => {
     const title = solid(b.titleColor);
@@ -19,6 +28,8 @@ export const bannerTextVars = (b: Banner) => {
     const body = b.bodyColorMode === 'custom' ? solid(b.bodyColor) : title;
     return [
         title && `--title-color:${title}`,
+        // the outline is cream by default; a light title needs a dark one to stay readable
+        title && isLight(title) && '--title-outline:#5a3a1a',
         shadow && `--title-shadow:${shadow}`,
         body && `--body-color:${body}`,
     ].filter(Boolean).join(';');
@@ -37,18 +48,13 @@ export const figureLayout = (b: Banner) => {
     };
 };
 
-export const BUTTON_SHAPES = ['classic', 'semi', 'rounded', 'action'] as const;
+export const BUTTON_SHAPES = ['classic', 'semi', 'rounded'] as const;
 export type ButtonShape = (typeof BUTTON_SHAPES)[number];
-/** Which theme the button wears: its own pick, or the banner's design theme. */
-export const buttonTheme = (b: Banner): Theme =>
-    THEMES.includes(b.buttonTheme as Theme) ? (b.buttonTheme as Theme) : themeOf(b);
-
+/** Pill unless the banner picks another shape. */
 export const buttonShape = (b: Banner): ButtonShape =>
-    BUTTON_SHAPES.includes(b.buttonShape as ButtonShape)
-        ? (b.buttonShape as ButtonShape)
-        : (PRESETS[buttonTheme(b) as Exclude<Theme, 'none'>]?.button ?? 'semi');
+    BUTTON_SHAPES.includes(b.buttonShape as ButtonShape) ? (b.buttonShape as ButtonShape) : 'rounded';
 
-/** Explicit button colors from Sanity (they beat the button theme's defaults). */
+/** Explicit button colors from Sanity (they beat the default red and cream). */
 export const buttonVars = (b: Banner) => {
     const bg = solid(b.buttonColor);
     const fg = solid(b.buttonTextColor);
@@ -65,9 +71,9 @@ const pick = <T extends string>(v: unknown, allowed: T[], fallback: T) =>
 
 /** Data attributes the motion script reads. Empty when the animation is turned off. */
 export const figureMotion = (b: Banner, desktopSide: string): Record<string, string> => {
-    // explicit fields win, then the theme's feel, then the global default
+    // explicit fields win over the default feel
     const set = Object.fromEntries(Object.entries(b.figureAnimation ?? {}).filter(([, v]) => v != null));
-    const a: NonNullable<Banner['figureAnimation']> = {...presetOf(b)?.motion, ...set};
+    const a: NonNullable<Banner['figureAnimation']> = {...MOTION, ...set};
     const type = pick(a.type, TYPES, 'slide-fade');
     if (type === 'none') return {};
     return {

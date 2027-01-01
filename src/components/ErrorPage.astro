@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroButton from './HeroButton.astro';
+import {PAGE_COLOR} from '../lib/page';
 
 interface Props {
     /** shown big, as part of the design */
@@ -11,12 +12,14 @@ interface Props {
 const {code, title} = Astro.props;
 ---
 
-<BaseLayout title={`${title} - Kino Koneko`}>
-    <div class="flex h-full w-full flex-col items-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-24 text-xl lg:flex-row lg:px-14">
-        <div class="flex grow flex-col items-center justify-center gap-4 text-center">
+<BaseLayout title={`${title} - Kino Koneko`} themeColor={PAGE_COLOR}>
+    <div class="flex h-full w-full flex-col items-center bg-flowers p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-24 text-xl lg:flex-row lg:px-14">
+        <div class="flex grow flex-col items-center justify-center text-center">
+            <div class="text-panel flex flex-col items-center gap-4 p-6 lg:p-10">
             <h1 class="retro-heading text-xl lg:text-[70px]">{code}</h1>
             <p class="max-w-md font-semibold"><slot/></p>
             <HeroButton href="/" shape="semi">Back to home</HeroButton>
+            </div>
         </div>
         <img class="shrink-0 max-lg:max-h-[40dvh] max-lg:w-auto"
              src="/sailor_moon_stock_art.png"

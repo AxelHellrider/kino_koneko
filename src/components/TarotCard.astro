@@ -1,6 +1,7 @@
 ---
 import {responsiveImage, type Product} from '../lib/sanity';
 import {cardStyle, numeralFor} from '../lib/tarot';
+import frame from '../assets/card-frame.webp';
 
 interface Props {
     product: Product;
@@ -12,12 +13,17 @@ const {product: p, index, eager = false} = Astro.props;
 const art = p.main_artwork ? responsiveImage(p.main_artwork, [320, 480, 640]) : undefined;
 
 // shared by both faces
-const face = 'absolute inset-0 rounded-2xl border-[3px] border-ink backface-hidden ' +
+const face = 'absolute inset-0 overflow-hidden rounded-[4%/2.4%] backface-hidden ' +
     'shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)]';
+// positions measured on the frame artwork (811 x 1367)
+const frameImg = 'pointer-events-none absolute inset-0 size-full max-w-none';
+const medallion = 'absolute inset-x-0 top-[1.5%] flex h-[5.5%] items-center justify-center text-[length:5cqw] font-black leading-none';
+const plate = 'absolute left-[15%] right-[15.5%] top-[87.1%] bottom-[5.6%] flex items-center justify-center text-center';
+const plateTitle = 'line-clamp-2 text-[length:5.2cqw] font-black uppercase leading-[1.1] tracking-tight';
 ---
 
 <article data-tarot
-         class="group relative aspect-[2/3] w-full perspective-[1200px]"
+         class="group @container relative aspect-[811/1367] w-full perspective-[1200px]"
          style={cardStyle(index)}>
 
     <div class="size-full rotate-(--tilt) transition duration-300 motion-reduce:transition-none
@@ -26,41 +32,29 @@ const face = 'absolute inset-0 rounded-2xl border-[3px] border-ink backface-hidd
              class="relative size-full transform-3d transition-transform duration-700 ease-out
                     motion-reduce:transition-none data-[flipped=true]:rotate-y-180">
 
-            <!-- FRONT -->
-            <div data-face="front" class:list={[face, 'bg-linear-to-b from-(--c1) to-white']}>
-                <!-- numeral centered between the stars, all on one row so they share a center line -->
-                <div class="absolute inset-x-4 top-2.5 flex h-6 items-center justify-between">
-                    <span aria-hidden="true" class="text-xs leading-none">✦</span>
-                    <span class="text-sm font-black italic leading-none tracking-widest ps-[0.1em]">{numeralFor(index)}</span>
-                    <span aria-hidden="true" class="text-xs leading-none">✦</span>
-                </div>
-
-                <!-- art window -->
-                <div class="absolute inset-x-4 top-9 bottom-16 overflow-hidden border-2 border-ink bg-(--c2)
-                            sm:inset-x-6 sm:top-10 sm:bottom-20">
-                    {art
-                        ? <img {...art} sizes="(max-width: 640px) 45vw, 25vw" alt={p.title}
-                               loading={eager ? 'eager' : 'lazy'}
-                               fetchpriority={eager ? 'high' : 'auto'}
-                               width="640" height="960"
-                               class="size-full object-bottom"/>
-                        : <div class="grid size-full place-items-center text-4xl" aria-hidden="true">✦</div>}
-                </div>
-
-                <!-- name plate -->
-                <div class="absolute inset-x-3 bottom-3 rounded-md border-2 border-ink bg-white px-1.5 py-1 text-center
-                            sm:inset-x-5 sm:bottom-4 sm:px-2 sm:py-1.5">
-                    <h3 class="text-xs font-black italic uppercase leading-tight tracking-tight sm:text-sm">{p.title}</h3>
-                </div>
+            <!-- FRONT: the whole 3:4 artwork sits between the medallion and the name plate, under the frame -->
+            <div data-face="front" class:list={[face, 'bg-(--c2)']}>
+                {art
+                    ? <img {...art} sizes="(max-width: 640px) 45vw, 25vw" alt={p.title}
+                           loading={eager ? 'eager' : 'lazy'}
+                           fetchpriority={eager ? 'high' : 'auto'}
+                           width="640" height="960"
+                           class="absolute inset-x-[2.5%] top-[10.5%] h-[76.5%] w-[95%] max-w-none object-contain object-bottom"/>
+                    : <div class="absolute inset-0 grid place-items-center text-4xl" aria-hidden="true">✦</div>}
+                <img src={frame.src} width={frame.width} height={frame.height} alt="" class={frameImg}/>
+                <span class={medallion}>{numeralFor(index)}</span>
+                <div class={plate}><h3 class={plateTitle}>{p.title}</h3></div>
             </div>
 
-            <!-- BACK -->
-            <div data-face="back" aria-hidden="true" class:list={[face, 'flex rotate-y-180 flex-col items-center justify-center gap-2 bg-(--c1) p-4 text-center sm:gap-3 sm:p-6']}>
-                <div class="absolute inset-2 rounded-xl border-2 border-ink/70"></div>
-                <span aria-hidden="true" class="text-xl">☾</span>
-                <h3 class="text-sm font-black italic uppercase leading-tight sm:text-base">{p.title}</h3>
-                {p.description && <p class="line-clamp-6 text-[11px] sm:line-clamp-11 sm:text-xs">{p.description}</p>}
-                <p class="text-[10px] opacity-70">Tap to flip back</p>
+            <!-- BACK: same frame, with the description in the window -->
+            <div data-face="back" aria-hidden="true" class:list={[face, 'rotate-y-180 bg-(--c2)']}>
+                <img src={frame.src} width={frame.width} height={frame.height} alt="" class={frameImg}/>
+                <span aria-hidden="true" class={medallion}>☾</span>
+                <div class="absolute inset-x-[9%] top-[21%] bottom-[20%] flex flex-col items-center justify-center gap-[3cqw] text-center">
+                    {p.description && <div class="shrink-0 rounded-lg bg-white/80 p-[2.5cqw]"><p class="line-clamp-9 text-[length:max(10px,4.6cqw)] leading-snug sm:line-clamp-11">{p.description}</p></div>}
+                    <p class="text-[10px]">Tap to flip back</p>
+                </div>
+                <div class={plate}><h3 class={plateTitle}>{p.title}</h3></div>
             </div>
 
         </div>
@@ -69,7 +63,7 @@ const face = 'absolute inset-0 rounded-2xl border-[3px] border-ink backface-hidd
     <!-- one real button covers the card -->
     <button type="button" data-flip-btn aria-pressed="false"
             aria-label={`Flip card: ${p.title}`}
-            class="absolute inset-0 z-10 rounded-2xl focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink">
+            class="absolute inset-0 z-10 rounded-[4%/2.4%] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink">
     </button>
 </article>
 

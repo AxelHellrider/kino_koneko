@@ -2,16 +2,17 @@
 import {getProducts} from '../lib/sanity';
 import Section from './Section.astro';
 import TarotCard from './TarotCard.astro';
+import frame from '../assets/card-frame.webp';
 
 // already ordered by `order` ascending, so the first card drawn is the lowest order
 const products = await getProducts();
 
-const deckCard = 'absolute inset-0 rounded-2xl border-[3px] border-ink';
-const deckLayer = `${deckCard} bg-[#CDB4FF]`;
+const deckCard = 'absolute inset-0 rounded-[4%/2.4%]';
+const deckLayer = `${deckCard} border-2 border-ink bg-[#CDB4FF]`;
 ---
 
 <Section id="designs" label="Designs" class="flex-col items-center gap-6 overflow-y-auto overscroll-contain touch-pan-y">
-    <h2 data-anim="text" class="retro-heading mt-6 text-2xl lg:text-3xl">Pick a card</h2>
+    <h2 data-anim="text" class="retro-heading mt-6 rounded-xl bg-white/90 px-5 py-2 text-2xl lg:text-3xl">Pick a card</h2>
 
     {products.length > 0 && (
         <div data-deck-root class="flex w-full max-w-6xl flex-col items-center gap-8">
@@ -19,19 +20,20 @@ const deckLayer = `${deckCard} bg-[#CDB4FF]`;
             <!-- the deck -->
             <div data-anim="text" class="flex flex-col items-center gap-3">
                 <button type="button" data-deck-btn aria-labelledby="deck-label"
-                        class="group relative aspect-[2/3] w-28 touch-manipulation sm:w-36
+                        class="group relative aspect-[811/1367] w-28 touch-manipulation sm:w-36
                                focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-ink">
                     <span data-deck-layer class:list={[deckLayer, 'translate-1.5']}></span>
                     <span data-deck-layer class:list={[deckLayer, 'translate-1']}></span>
                     <span data-deck-layer class:list={[deckLayer, 'translate-0.5']}></span>
                     <span data-deck-top
-                          class:list={[deckCard, 'grid place-items-center text-3xl shadow-[4px_4px_0_var(--color-ink)]',
+                          class:list={[deckCard, 'grid place-items-center overflow-hidden text-3xl shadow-[4px_4px_0_var(--color-ink)]',
                               'bg-[repeating-linear-gradient(45deg,#FFB3D9_0_10px,#FFD6EC_10px_20px)]',
-                              'group-data-[empty=true]:border-dashed group-data-[empty=true]:bg-white group-data-[empty=true]:opacity-60']}>
-                        <span aria-hidden="true">☾</span>
+                              'group-data-[empty=true]:bg-none group-data-[empty=true]:bg-white group-data-[empty=true]:opacity-60']}>
+                        <img src={frame.src} width={frame.width} height={frame.height} alt="" class="absolute inset-0 size-full max-w-none"/>
+                        <span aria-hidden="true" class="relative">☾</span>
                     </span>
                 </button>
-                <p class="text-center text-sm font-semibold">
+                <p class="rounded-xl bg-white/90 px-4 py-2 text-center text-sm font-semibold">
                     <span id="deck-label" data-deck-label>Tap the deck to draw a card</span>
                     <span class="block text-xs opacity-70" data-deck-count></span>
                     <!-- announced to screen readers when a card is drawn -->

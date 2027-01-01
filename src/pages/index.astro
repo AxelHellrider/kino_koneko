@@ -6,13 +6,14 @@ import Showcase from '../components/Showcase.astro';
 import AskMe from '../components/AskMe.astro';
 import {getBanners} from '../lib/sanity';
 import {topEdgeColor} from '../lib/color';
+import {BANNER_EDGE} from '../lib/banner';
 
 // Static page: Sanity is queried at build time. A Sanity publish triggers a rebuild
 // (see .github/workflows/deploy.yml), which re-uploads the site.
 const banners = await getBanners();
 ---
 
-<BaseLayout themeColor={topEdgeColor(banners[0]?.background?.color)}>
+<BaseLayout canonicalPath="/" themeColor={topEdgeColor(banners[0]?.background?.color) ?? BANNER_EDGE}>
     <Hero banners={banners}/>
     <About/>
     <Showcase/>

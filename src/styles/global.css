@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./themes.css";
+@import "./banner.css";
 
 @theme {
     /* Color vars */
@@ -7,6 +7,8 @@
     --color-main-purple: var(--color-purple-700);
     --color-midnight-purple: #130023;
     --color-ink: #1B1030;
+    /* background of everything that is not the banner slider (keep in sync with src/lib/page.ts) */
+    --color-page: #CDE8F9;
 
     --color-gold: var(--color-amber-300);
     --color-amber: var(--color-amber-700);
@@ -29,6 +31,19 @@
     /* a banner can override these with --title-color / --title-shadow */
     color: var(--title-color, inherit);
     text-shadow: 3px 3px 0 var(--title-shadow, var(--color-lilac-purple));
+}
+
+/* Page background: the sky blue with the Hopeless Romantic flowers scattered over it */
+@utility bg-flowers {
+    background: var(--color-page) url('../assets/flower-pattern.webp') center top / clamp(24rem, 45vw, 44rem) auto repeat;
+}
+
+/* Keeps text readable on top of the flowers */
+@utility text-panel {
+    border: 2px solid var(--color-ink);
+    border-radius: 1.5rem;
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 5px 5px 0 var(--color-ink);
 }
 
 /* Visible keyboard focus everywhere (mouse clicks don't trigger it) */

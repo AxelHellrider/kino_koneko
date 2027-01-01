@@ -1,0 +1,98 @@
+/*
+ * Banner look: every banner wears the One Piece style. These are defaults; anything a banner sets
+ * explicitly in Sanity (--title-color, ...) is an inline style and wins.
+ * Everything here is static CSS (no JS, no extra fonts), and decoration sits on its own layer
+ * (.hero-decor) so it never affects layout.
+ */
+
+.hero-slide {
+    background: var(--banner-bg, var(--theme-bg, transparent));
+}
+
+/* With a fractional display scale the browser can snap the carousel's scroll position by part of a
+   pixel, letting the previous slide's edge peek out as a thin line. A hard shadow just outside this
+   slide's left edge, in its own edge color, covers it. */
+.hero-slide {
+    box-shadow: -3px 0 0 0 var(--edge, transparent);
+}
+
+/* ---------- shared: poster layout ---------- */
+
+/* the giant word behind the figure */
+.hero-backdrop {
+    position: absolute;
+    inset-inline: 0;
+    top: 29%;
+    z-index: 1;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--backdrop-color, color-mix(in srgb, currentColor 22%, transparent));
+}
+
+@media (min-width: 1024px) {
+    .hero-backdrop {
+        top: 14%;
+    }
+}
+
+/* titles are a little bigger on phones */
+@media (max-width: 1023px) {
+    .hero-title {
+        font-size: clamp(2.25rem, 10vw, 3.25rem);
+        line-height: 1;
+    }
+}
+
+/* a highlighted title line (poster layout) */
+.hero-title [data-accent] {
+    color: var(--title-accent, inherit);
+}
+
+/* ---------- One Piece: parchment and sunburst ---------- */
+
+.hero-slide {
+    --theme-bg: radial-gradient(ellipse at 50% 40%, #fbefc9 0%, #f1dca3 60%, #e2c27d 100%);
+    --title-color: #c1121f;
+    --title-shadow: #5a3a1a;
+    --body-color: #4a2f14;
+}
+
+.hero-title {
+    text-transform: uppercase;
+    -webkit-text-stroke: 6px var(--title-outline, #fff4d6);
+    paint-order: stroke fill;
+    transform: rotate(-2deg);
+    transform-origin: left center;
+}
+
+.hero-body {
+    font-style: italic;
+}
+
+/* sun rays from behind the figure */
+.hero-decor {
+    inset: -20%;
+    background: repeating-conic-gradient(from 0deg at 50% 58%, rgb(255 255 255 / 0.4) 0 6deg, transparent 6deg 12deg);
+    mask-image: radial-gradient(circle at 50% 58%, #000, transparent 70%);
+}
+
+/* ---------- desktop: decoration follows the figure (--fx-d is set per slide) ---------- */
+
+@media (min-width: 1024px) {
+    .hero-decor {
+        inset: 0;
+        background: repeating-conic-gradient(from 0deg at var(--fx-d, 50%) 58%, rgb(255 255 255 / 0.4) 0 6deg, transparent 6deg 12deg);
+        mask-image: radial-gradient(circle at var(--fx-d, 50%) 58%, #000, transparent 60%);
+    }
+}
+
+/* ---------- button (colors set in Sanity are inline styles on the same element and win) ---------- */
+
+.hero-btn-onepiece {
+    --btn-bg: #d62828;
+    --btn-fg: #fff4d6;
+    --btn-outline: #5a3a1a;
+    --btn-shadow: #5a3a1a;
+}

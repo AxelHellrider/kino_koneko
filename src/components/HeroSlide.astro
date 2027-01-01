@@ -2,8 +2,7 @@
 import type {Banner} from '../lib/sanity';
 import {colorVars, leftEdgeColor, topEdgeColor} from '../lib/color';
 import {safeHref} from '../lib/safe';
-import {backdropSize, bannerTextVars, buttonShape, buttonTheme, buttonVars, figureLayout, figureMotion, posterColors, titleLines} from '../lib/banner';
-import {presetOf, themeOf} from '../lib/themes';
+import {BANNER_EDGE, backdropSize, bannerTextVars, buttonShape, buttonVars, figureLayout, figureMotion, posterColors, titleLines} from '../lib/banner';
 import HeroButton from './HeroButton.astro';
 
 interface Props {
@@ -16,7 +15,6 @@ interface Props {
 }
 const {banner: b, index: i, total, figure, eager = false} = Astro.props;
 
-const theme = themeOf(b);
 const poster = b.layout === 'poster';
 const href = safeHref(b.linkHref);
 const lines = titleLines(b.title);
@@ -27,14 +25,14 @@ const Heading = i === 0 ? 'h1' : 'h2'; // only one h1 per page
 const pos = ['left', 'right'].includes(b.posterFigure as string) ? (b.posterFigure as 'left' | 'right') : 'center';
 
 const bg = colorVars(b.background?.color);
-const status = topEdgeColor(b.background?.color) ?? presetOf(b)?.status ?? '#ffffff';
+const status = topEdgeColor(b.background?.color) ?? BANNER_EDGE;
 const style = [
     bg && `--banner-bg:${bg}`,
     `--band:${status}`,
-    `--edge:${leftEdgeColor(b.background?.color) ?? presetOf(b)?.edge ?? 'transparent'}`,
+    `--edge:${leftEdgeColor(b.background?.color) ?? BANNER_EDGE}`,
     bannerTextVars(b),
     poster && posterColors(b),
-    // horizontal position of the figure on desktop, so theme decoration can sit behind it
+    // horizontal position of the figure on desktop, so the sun rays can sit behind it
     `--fx-d:${poster ? {left: '22%', center: '50%', right: '78%'}[pos] : layout.desktopSide === 'left' ? '22%' : '78%'}`,
 ].filter(Boolean).join(';');
 
@@ -60,7 +58,7 @@ const figureAttrs = {
 ---
 
 <div role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${total}`}
-     data-anim-group data-theme-color={status} data-theme={theme} data-layout={poster ? 'poster' : 'split'}
+     data-anim-group data-theme-color={status}
      style={style}
      class:list={[
          'swiper-slide hero-slide relative overflow-hidden',
@@ -71,11 +69,7 @@ const figureAttrs = {
     <div aria-hidden="true"
          class="pointer-events-none absolute inset-x-0 top-0 z-30 h-[calc(env(safe-area-inset-top)+4rem)] [background:linear-gradient(var(--band),transparent)] lg:hidden"></div>
 
-    {theme !== 'none' && (
-        <div aria-hidden="true" class="hero-decor pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            <span></span><span></span><span></span>
-        </div>
-    )}
+    <div aria-hidden="true" class="hero-decor pointer-events-none absolute z-0"></div>
 
     {poster ? (
         <>
@@ -86,7 +80,6 @@ const figureAttrs = {
             <img data-hero-figure {...figureAttrs}
                  sizes="(max-width: 1024px) 100vw, 60vw"
                  class:list={['absolute bottom-14 z-10 h-[68%] max-w-none object-contain lg:bottom-0 lg:h-[90%]', posterClass.figure]}>
-            <div aria-hidden="true" class="hero-scrim pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-1/2"></div>
             {b.sideText && (
                 <div aria-hidden="true" class:list={['hero-side absolute top-[44%] z-20 [writing-mode:vertical-rl] text-xs tracking-[0.4em] [color:var(--body-color,inherit)] lg:text-sm', posterClass.side]}>
                     {b.sideText}
@@ -105,7 +98,7 @@ const figureAttrs = {
                     {lines.map((l, n) => <span class="block" data-accent={accentLine === n + 1 ? '' : undefined}>{l}</span>)}
                 </Heading>
                 {b.description && <p data-anim="text" class="hero-body max-w-[26ch] text-sm font-semibold lg:text-base [color:var(--body-color,inherit)]">{b.description}</p>}
-                {href && <HeroButton data-anim="text" class="max-lg:self-start!" href={href} shape={buttonShape(b)} theme={buttonTheme(b)} style={buttonVars(b)}>{b.linkLabel ?? 'Take a look'}</HeroButton>}
+                {href && <HeroButton data-anim="text" class="hero-btn-onepiece max-lg:self-start!" href={href} shape={buttonShape(b)} style={buttonVars(b)}>{b.linkLabel ?? 'Take a look'}</HeroButton>}
             </div>
         </>
     ) : (
@@ -115,7 +108,7 @@ const figureAttrs = {
                     {lines.map((l) => <span class="block">{l}</span>)}
                 </Heading>
                 {b.description && <p data-anim="text" class="hero-body font-semibold text-md [color:var(--body-color,inherit)]">{b.description}</p>}
-                {href && <HeroButton data-anim="text" href={href} shape={buttonShape(b)} theme={buttonTheme(b)} style={buttonVars(b)}>{b.linkLabel ?? 'Take a look'}</HeroButton>}
+                {href && <HeroButton data-anim="text" class="hero-btn-onepiece" href={href} shape={buttonShape(b)} style={buttonVars(b)}>{b.linkLabel ?? 'Take a look'}</HeroButton>}
             </div>
             <img data-hero-figure {...figureAttrs}
                  sizes="(max-width: 1024px) 80vw, 40vw"

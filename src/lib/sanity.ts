@@ -76,11 +76,9 @@ export interface Banner {
     titleShadowColor?: {hex?: string};
     bodyColorMode?: 'same' | 'custom';
     bodyColor?: {hex?: string};
-    buttonTheme?: string;
     buttonShape?: string;
     buttonColor?: {hex?: string};
     buttonTextColor?: {hex?: string};
-    theme?: 'none' | 'twewy' | 'persona5' | 'comic' | 'onepiece';
     layout?: 'split' | 'poster';
     posterFigure?: 'left' | 'center' | 'right';
     backdropText?: string;
@@ -99,8 +97,8 @@ const BANNER_QUERY = `
     linkLabel, linkHref,
     figureSide, figureSideApplyTo, figureAnimation,
     titleColor{hex}, titleShadowColor{hex}, bodyColorMode, bodyColor{hex},
-    buttonTheme, buttonShape, buttonColor{hex}, buttonTextColor{hex},
-    theme, layout, posterFigure, backdropText, backdropColor{hex}, tags, sideText, titleAccentLine, titleAccentColor{hex}
+    buttonShape, buttonColor{hex}, buttonTextColor{hex},
+    layout, posterFigure, backdropText, backdropColor{hex}, tags, sideText, titleAccentLine, titleAccentColor{hex}
   }
 `;
 

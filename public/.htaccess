@@ -42,6 +42,13 @@ ErrorDocument 503 /503.html
 ErrorDocument 504 /503.html
 ErrorDocument 511 /503.html
 
+# --- One address: www goes to https://kinokoneko.art ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^www\.kinokoneko\.art$ [NC]
+    RewriteRule ^ https://kinokoneko.art%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # --- Security headers ---
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"

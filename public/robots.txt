@@ -24,3 +24,5 @@ User-agent: Timpibot
 User-agent: Webzio-Extended
 User-agent: VelenPublicWebCrawler
 Disallow: /
+
+Sitemap: https://kinokoneko.art/sitemap.xml
