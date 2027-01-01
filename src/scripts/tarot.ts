@@ -1,11 +1,13 @@
 /**
- * Opening a card: it lifts off the table and grows into place over a dark backdrop, while its
- * description comes in next to it (or below it, on portrait screens). Closing plays it back.
+ * Opening a card: it lifts off the table and grows into place over a dark backdrop while its frame
+ * fades out, uncovering the whole design. The description comes in next to it (or below it, on
+ * portrait screens). Closing plays it back.
  *
- * Only transform and opacity are animated (Web Animations API, no library), so it stays on the
- * compositor. Every run starts from what is on screen, so closing halfway through opening is smooth.
+ * Only transform, opacity and clip-path are animated (Web Animations API, no library) to keep it
+ * light on phones. Every run starts from what is on screen, so closing halfway through opening is smooth.
  */
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const OPEN_CLIP = 'inset(0px 0px 0px 0px round 14px)';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // same condition as the `side:` variant in global.css
 const sideBySide = matchMedia('(min-width: 64rem), (orientation: landscape)');
@@ -17,13 +19,14 @@ export const initCards = () => {
     const [backdrop, stage, info, title, desc, scroll] = ['backdrop', 'stage', 'info', 'title', 'desc', 'scroll'].map((n) => $(n));
 
     let card: HTMLElement | null = null;
+    let frame: HTMLElement | null = null;
     let closing = false;
     let running: Animation[] = [];
 
     /** Animates to `to` from `from`, or from wherever the element is right now. */
     const run = (el: HTMLElement, from: Keyframe | null, to: Keyframe, duration: number, delay = 0) => {
         const now = getComputedStyle(el);
-        const start = from ?? {transform: now.transform, opacity: now.opacity};
+        const start = from ?? {transform: now.transform, opacity: now.opacity, clipPath: now.clipPath};
         return () => el.animate([start, to], {duration: reduceMotion.matches ? 1 : duration, delay: reduceMotion.matches ? 0 : delay, easing: EASE, fill: 'both'});
     };
     const play = (starters: (() => Animation)[]) => {
@@ -33,13 +36,24 @@ export const initCards = () => {
         return Promise.all(running.map((a) => a.finished));
     };
 
-    /** The transform that puts the big card exactly over the small one on the table. */
+    /** How much of the design the card hides at its sides (x) and top/bottom (y), and how small it is there. */
+    const cropOnTable = (from: DOMRect) => {
+        // offset*: the layout size, unaffected by a running animation
+        const [w, h] = [stage.offsetWidth, stage.offsetHeight];
+        const scale = Math.max(from.width / w, from.height / h); // like object-fit: cover
+        return {scale, x: (w - from.width / scale) / 2, y: (h - from.height / scale) / 2};
+    };
+    /** The transform and crop that put the big design exactly over the small card on the table. */
     const onTable = () => {
         const from = card!.getBoundingClientRect();
         const layout = stage.parentElement!.getBoundingClientRect();
-        // offset*: the layout position, unaffected by a running animation
-        const scale = from.width / stage.offsetWidth;
-        return `translate(${from.left - layout.left - stage.offsetLeft}px, ${from.top - layout.top - stage.offsetTop}px) scale(${scale})`;
+        const {scale, x, y} = cropOnTable(from);
+        const left = from.left - layout.left - stage.offsetLeft - x * scale;
+        const top = from.top - layout.top - stage.offsetTop - y * scale;
+        return {
+            transform: `translate(${left}px, ${top}px) scale(${scale})`,
+            clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${(0.04 * from.width) / scale}px)`,
+        };
     };
     const infoAway = () => (sideBySide.matches ? 'translate(40px, 0)' : 'translate(0, 32px)');
 
@@ -48,6 +62,7 @@ export const initCards = () => {
         running = [];
         if (card) card.style.visibility = '';
         card = null;
+        frame = null;
         closing = false;
         stage.replaceChildren();
     };
@@ -55,28 +70,31 @@ export const initCards = () => {
     const open = (next: HTMLElement) => {
         if (dialog.open) return;
         card = next;
-        const face = card.querySelector<HTMLElement>('[data-face]')!.cloneNode(true) as HTMLElement;
-        const art = face.querySelector<HTMLImageElement>('[data-art]');
-        if (art) art.loading = 'eager';
-        // the pastel colors are variables on the card
-        face.style.cssText = card.style.cssText;
-        stage.replaceChildren(face);
-        title.textContent = card.querySelector('h3')?.textContent ?? '';
+        const art = card.querySelector('[data-art]')!.cloneNode(true) as HTMLElement;
+        frame = card.querySelector('[data-frame]')!.cloneNode(true) as HTMLElement;
+        if (art instanceof HTMLImageElement) art.loading = 'eager';
+        stage.style.cssText = card.style.cssText; // the card's pastel colors
+        stage.style.setProperty('--aspect', card.dataset.aspect ?? '0.75');
+        stage.replaceChildren(art, frame);
+        title.textContent = card.dataset.title ?? '';
         desc.textContent = card.querySelector('[data-card-text]')?.textContent ?? '';
         scroll.hidden = !desc.textContent;
 
         dialog.showModal();
         scroll.scrollTop = 0;
         const start = onTable();
+        const {x, y} = cropOnTable(card.getBoundingClientRect());
+        frame.style.inset = `${y}px ${x}px`;
         card.style.visibility = 'hidden'; // it has left the table
 
         play([
             run(backdrop, {opacity: 0}, {opacity: 1}, 400),
-            run(stage, {transform: start}, {transform: 'none'}, 600),
+            run(stage, start, {transform: 'none', clipPath: OPEN_CLIP}, 650),
+            run(frame, {opacity: 1}, {opacity: 0}, 450, 200),
             run(info, {opacity: 0, transform: infoAway()}, {opacity: 1, transform: 'none'}, 500, 180),
         ])
             // once it has landed, load the sharper image; the current one stays until it is ready
-            .then(() => art && (art.sizes = `${stage.offsetWidth}px`))
+            .then(() => art instanceof HTMLImageElement && (art.sizes = `${stage.offsetWidth}px`))
             .catch(() => {}); // interrupted by closing
     };
 
@@ -85,7 +103,8 @@ export const initCards = () => {
         closing = true;
         play([
             run(info, null, {opacity: 0, transform: infoAway()}, 220),
-            run(stage, null, {transform: onTable(), opacity: 1}, 450),
+            run(stage, null, {...onTable(), opacity: 1}, 450),
+            run(frame!, null, {opacity: 1}, 300),
             run(backdrop, null, {opacity: 0}, 400),
         ])
             .then(() => dialog.close())

@@ -1,5 +1,5 @@
 ---
-import {responsiveImage, type Product} from '../lib/sanity';
+import {aspectOf, responsiveImage, type Product} from '../lib/sanity';
 import {cardStyle, numeralFor} from '../lib/tarot';
 import frame from '../assets/card-frame.webp';
 
@@ -10,31 +10,31 @@ interface Props {
 }
 const {product: p, index, eager = false} = Astro.props;
 
-const art = p.main_artwork ? responsiveImage(p.main_artwork, [320, 480, 640]) : undefined;
+const art = p.main_artwork ? responsiveImage(p.main_artwork, [320, 480, 640, 960, 1280]) : undefined;
+const aspect = p.main_artwork ? aspectOf(p.main_artwork) : 0.75;
 ---
 
-<!-- Opening a card (src/scripts/tarot.ts) copies its face into the dialog in CardDialog.astro.
-     Text on the face is sized in cqw, so the same markup works small and enlarged. -->
-<article data-tarot
+<!-- The artwork fills the card and the frame covers its edges. Opening a card (src/scripts/tarot.ts)
+     copies both into the dialog in CardDialog.astro, where the frame fades away. -->
+<article data-tarot data-title={p.title} data-aspect={aspect.toFixed(4)}
          class="group @container relative aspect-[811/1367] w-36 shrink-0 sm:w-40 lg:w-44"
          style={cardStyle(index)}>
+    <h3 class="sr-only">{p.title}</h3>
 
     <div class="size-full rotate-(--tilt) transition duration-300 motion-reduce:transition-none
                 group-hover:-translate-y-2 group-hover:rotate-0">
-        <!-- the whole 3:4 artwork sits between the medallion and the name plate, under the frame;
-             positions are measured on the frame artwork (811 x 1367) -->
-        <div data-face class="absolute inset-0 overflow-hidden rounded-[4%/2.4%] bg-(--c2) shadow-[4px_4px_0_var(--color-ink)]">
+        <div class="absolute inset-0 overflow-hidden rounded-[4%/2.4%] bg-(--c2) shadow-[4px_4px_0_var(--color-ink)]">
+            <!-- `sizes` is wider than the card because the artwork is cropped at the sides -->
             {art
-                ? <img data-art {...art} sizes="176px" alt={p.title}
+                ? <img data-art {...art} sizes="225px" alt={p.title}
                        loading={eager ? 'eager' : 'lazy'}
-                       width="640" height="960"
-                       class="absolute inset-x-[2.5%] top-[10.5%] h-[76.5%] w-[95%] max-w-none object-contain object-bottom"/>
-                : <div class="absolute inset-0 grid place-items-center text-4xl" aria-hidden="true">✦</div>}
-            <img src={frame.src} width={frame.width} height={frame.height} alt=""
-                 class="pointer-events-none absolute inset-0 size-full max-w-none"/>
-            <span class="absolute inset-x-0 top-[1.5%] flex h-[5.5%] items-center justify-center text-[length:5cqw] font-black leading-none">{numeralFor(index)}</span>
-            <div class="absolute left-[15%] right-[15.5%] top-[87.1%] bottom-[5.6%] flex items-center justify-center text-center">
-                <h3 class="line-clamp-2 text-[length:max(8px,5.2cqw)] font-black uppercase leading-[1.1] tracking-tight">{p.title}</h3>
+                       width={Math.round(960 * aspect)} height="960"
+                       class="absolute inset-0 size-full max-w-none object-cover"/>
+                : <div data-art class="absolute inset-0 grid place-items-center bg-(--c2) text-4xl" aria-hidden="true">✦</div>}
+            <!-- positions are measured on the frame artwork (811 x 1367) -->
+            <div data-frame class="@container pointer-events-none absolute inset-0">
+                <img src={frame.src} width={frame.width} height={frame.height} alt="" class="absolute inset-0 size-full max-w-none"/>
+                <span aria-hidden="true" class="absolute inset-x-0 top-[1.5%] flex h-[5.5%] items-center justify-center text-[length:5cqw] font-black leading-none">{numeralFor(index)}</span>
             </div>
         </div>
     </div>
@@ -42,7 +42,7 @@ const art = p.main_artwork ? responsiveImage(p.main_artwork, [320, 480, 640]) : 
     {p.description && <p hidden data-card-text>{p.description}</p>}
 
     <!-- one real button covers the card -->
-    <button type="button" data-card-btn aria-haspopup="dialog" aria-label={`View card: ${p.title}`}
+    <button type="button" data-card-btn aria-haspopup="dialog" aria-label={`View design: ${p.title}`}
             class="absolute inset-0 z-10 cursor-pointer touch-manipulation rounded-[4%/2.4%] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink">
     </button>
 </article>

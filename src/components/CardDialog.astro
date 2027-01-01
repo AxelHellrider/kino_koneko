@@ -5,7 +5,7 @@ import {Icon} from 'astro-icon/components';
 <!--
   The opened card. A native modal dialog: it traps focus, closes with Esc and sits above everything.
   The card is beside its description on desktop and landscape screens (`side:`), above it otherwise.
-  src/scripts/tarot.ts fills it in and animates it.
+  The design is shown whole and without the frame. src/scripts/tarot.ts fills it in and animates it.
 -->
 <dialog data-card-dialog aria-labelledby="card-dialog-title"
         class="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-transparent">
@@ -16,8 +16,8 @@ import {Icon} from 'astro-icon/components';
                 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]
                 side:flex-row side:gap-[clamp(1.5rem,5vw,5rem)] side:px-[max(1.5rem,env(safe-area-inset-left))]">
         <div data-card-stage aria-hidden="true"
-             class="@container relative aspect-[811/1367] w-[min(29dvh,70vw,20rem)] shrink-0 origin-top-left will-change-transform
-                    side:w-[min(48dvh,38vw,26rem)]"></div>
+             class="relative aspect-(--aspect) w-[min(calc(50dvh*var(--aspect)),82vw,26rem)] shrink-0 origin-top-left will-change-transform
+                    side:w-[min(calc(84dvh*var(--aspect)),44vw,36rem)]"></div>
 
         <div data-card-info
              class="text-panel relative flex min-h-0 w-full max-w-md flex-col side:max-h-[80dvh] side:max-w-lg side:flex-1">

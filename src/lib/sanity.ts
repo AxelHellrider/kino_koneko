@@ -6,11 +6,21 @@ export const urlFor = (source: any) => builder.image(source);
 
 /** `src` + `srcset` so each device downloads only the size it needs. */
 export const responsiveImage = (source: any, widths: number[]) => {
-    const at = (w: number) => urlFor(source).width(w).format('webp').url();
+    // fit max: never enlarges a small original
+    const at = (w: number) => urlFor(source).width(w).fit('max').format('webp').url();
     return {
         src: at(widths[Math.floor(widths.length / 2)]),
         srcset: widths.map((w) => `${at(w)} ${w}w`).join(', '),
     };
+};
+
+/** One plain URL of an image, for structured data. */
+export const artUrl = (source: any) => urlFor(source).width(1200).fit('max').url();
+
+/** Width / height of an image, read from its asset id (`image-<hash>-720x960-png`). */
+export const aspectOf = (source: any) => {
+    const [, w, h] = /-(\d+)x(\d+)-/.exec(source?.asset?._ref ?? '') ?? [];
+    return w && h ? Number(w) / Number(h) : 0.75;
 };
 
 // ---------- Products ----------

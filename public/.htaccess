@@ -69,6 +69,9 @@ ErrorDocument 511 /503.html
     </FilesMatch>
 </IfModule>
 
+# --- Text files contain Greek and Japanese ---
+AddCharset utf-8 .txt
+
 # --- Compression ---
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
@@ -80,11 +83,12 @@ ErrorDocument 511 /503.html
 </Files>
 
 # --- Keep AI scrapers out ---
+# Assistants that search and link back (ChatGPT-User, OAI-SearchBot, PerplexityBot, Claude-User) are allowed.
 # Known AI-training / scraping crawlers get a 403 (robots.txt stays readable so they can see the rules).
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_URI} !^/robots\.txt$
-    RewriteCond %{HTTP_USER_AGENT} (GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|Amazonbot|PerplexityBot|cohere-ai|Diffbot|FacebookBot|meta-externalagent|ImagesiftBot|Omgilibot|Timpibot|Webzio|VelenPublicWebCrawler) [NC]
+    RewriteCond %{HTTP_USER_AGENT} (GPTBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|Amazonbot|cohere-ai|Diffbot|FacebookBot|meta-externalagent|ImagesiftBot|Omgilibot|Timpibot|Webzio|VelenPublicWebCrawler) [NC]
     RewriteRule .* - [F,L]
 </IfModule>
 

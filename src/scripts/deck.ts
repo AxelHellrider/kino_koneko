@@ -50,7 +50,7 @@ export const initDeck = (root: HTMLElement) => {
         card.hidden = false;
         render();
         // announced to screen readers
-        if (status) status.textContent = `Drew ${card.querySelector('h3')?.textContent?.trim() ?? 'a card'}. ${cards.length - drawn} left.`;
+        if (status) status.textContent = `Drew ${card.dataset.title ?? 'a card'}. ${cards.length - drawn} left.`;
         if (!reduceMotion.matches) animateDraw(card);
         // keep the new card in view on small screens. Only this section scrolls: scrollIntoView would
         // also move the page, which could leave it stuck between two sections.
