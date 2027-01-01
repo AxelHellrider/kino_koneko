@@ -68,6 +68,12 @@ export const initDeck = (root: HTMLElement) => {
 
     cards.forEach((card) => (card.hidden = true));
     render();
+    // deals the cards up to a given one, without animation
+    document.addEventListener('draw-up-to', (e) => {
+        const last = cards.indexOf((e as CustomEvent<HTMLElement>).detail);
+        while (drawn <= last) cards[drawn++].hidden = false;
+        render();
+    });
 
     // hidden cards' lazy images never load, so fetch them quietly once the page is idle
     const preload = () =>

@@ -115,6 +115,14 @@ export const initCards = () => {
         const next = (e.target as Element).closest('[data-card-btn]')?.closest<HTMLElement>('[data-tarot]');
         if (next) open(next);
     });
+    // sent by the WebMCP tool (webmcp.ts); the card may still be in the deck
+    document.addEventListener('show-design', (e) => {
+        const next = (e as CustomEvent<HTMLElement>).detail;
+        if (dialog.open) return;
+        next.closest('section')?.scrollIntoView({behavior: 'instant'});
+        document.dispatchEvent(new CustomEvent('draw-up-to', {detail: next}));
+        open(next);
+    });
     dialog.addEventListener('click', (e) => {
         const target = e.target as Element;
         // anywhere except the description panel

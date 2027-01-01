@@ -19,7 +19,7 @@ export default defineConfig({
             styleDirective: {resources: ["'self'", "'unsafe-inline'"]},
             directives: [
                 "default-src 'none'",
-                "img-src 'self' https://cdn.sanity.io data:",
+                "img-src 'self' data:",
                 "font-src 'self'",
                 "connect-src 'self'",
                 "object-src 'none'",
@@ -28,6 +28,8 @@ export default defineConfig({
             ],
         },
     },
+    // Sanity images are downloaded and served from our own domain (see responsiveImage in src/lib/sanity.ts)
+    image: {domains: ['cdn.sanity.io']},
     vite: {
         plugins: [tailwindcss()],
     },

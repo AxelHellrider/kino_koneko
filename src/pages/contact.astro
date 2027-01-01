@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AskMe from '../components/AskMe.astro';
+import {PAGE_COLOR} from '../lib/page';
+---
+
+<BaseLayout title="Contact - Kino Koneko" canonicalPath="/contact" themeColor={PAGE_COLOR}
+            description="Questions about a Kino Koneko design? Get in touch on Instagram or by email.">
+    <AskMe page/>
+</BaseLayout>

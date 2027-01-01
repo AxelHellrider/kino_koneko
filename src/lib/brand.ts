@@ -1,5 +1,5 @@
 import {EMAIL, INSTAGRAM_URL} from './contact';
-import {artUrl, type Product} from './sanity';
+import type {Product} from './sanity';
 
 export const BRAND = 'Kino Koneko';
 export const DESCRIPTION = 'Independent art brand from Athens, Greece: original illustrations inspired by anime and pop culture, on prints, stickers and apparel.';
@@ -23,6 +23,7 @@ export const structuredData = (site: URL, products: Product[]) => {
                 description: DESCRIPTION,
                 email: EMAIL,
                 sameAs: [INSTAGRAM_URL],
+                contactPoint: {'@type': 'ContactPoint', contactType: 'customer service', email: EMAIL, url: new URL('/contact', site).href, availableLanguage: ['en', 'el']},
                 address: {'@type': 'PostalAddress', addressLocality: 'Athens', addressCountry: 'GR'},
             },
             {'@type': 'WebSite', '@id': `${home}#website`, name: BRAND, url: home, description: DESCRIPTION, publisher: brand},
@@ -37,9 +38,11 @@ export const structuredData = (site: URL, products: Product[]) => {
                         '@type': 'VisualArtwork',
                         name: p.title,
                         description: p.description,
-                        image: p.main_artwork ? artUrl(p.main_artwork) : undefined,
+                        // no `image`: machines get the words, not the artwork
                         artform: categoryName(p),
                         creator: brand,
+                        copyrightHolder: brand,
+                        usageInfo: new URL('/terms', site).href,
                     },
                 })),
             },

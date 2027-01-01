@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import About from '../components/About.astro';
+import {PAGE_COLOR} from '../lib/page';
+---
+
+<BaseLayout title="About - Kino Koneko" canonicalPath="/about" themeColor={PAGE_COLOR}
+            description="The story of Kino Koneko, the little mushroom cat: an independent art brand designed in Athens and produced in Greece.">
+    <About heading="h1"/>
+</BaseLayout>

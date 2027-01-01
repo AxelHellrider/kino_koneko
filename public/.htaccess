@@ -70,7 +70,7 @@ ErrorDocument 511 /503.html
 </IfModule>
 
 # --- Text files contain Greek and Japanese ---
-AddCharset utf-8 .txt
+AddCharset utf-8 .txt .md
 
 # --- Compression ---
 <IfModule mod_deflate.c>
@@ -82,14 +82,38 @@ AddCharset utf-8 .txt
     Require all denied
 </Files>
 
-# --- Keep AI scrapers out ---
-# Assistants that search and link back (ChatGPT-User, OAI-SearchBot, PerplexityBot, Claude-User) are allowed.
-# Known AI-training / scraping crawlers get a 403 (robots.txt stays readable so they can see the rules).
+# --- AI crawlers (keep the names in sync with robots.txt) ---
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Crawlers that collect training data get nothing (robots.txt stays readable so they can see the rules).
     RewriteCond %{REQUEST_URI} !^/robots\.txt$
-    RewriteCond %{HTTP_USER_AGENT} (GPTBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|Amazonbot|cohere-ai|Diffbot|FacebookBot|meta-externalagent|ImagesiftBot|Omgilibot|Timpibot|Webzio|VelenPublicWebCrawler) [NC]
+    RewriteCond %{HTTP_USER_AGENT} (GPTBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|Amazonbot|cohere-ai|cohere-training|Diffbot|FacebookBot|meta-externalagent|AI2Bot|DeepSeekBot|PanguBot|img2dataset|ImagesiftBot|Omgilibot|Timpibot|Webzio|VelenPublicWebCrawler) [NC]
     RewriteRule .* - [F,L]
+
+    # Assistants that look things up and link back may read the text, but not fetch the artwork.
+    RewriteCond %{HTTP_USER_AGENT} (ChatGPT-User|OAI-SearchBot|PerplexityBot|Perplexity-User|Claude-User|Claude-SearchBot|DuckAssistBot|MistralAI-User) [NC]
+    RewriteRule \.(webp|png|jpe?g|avif|gif)$ - [F,L,NC]
+</IfModule>
+
+# --- Addresses ---
+<IfModule mod_rewrite.c>
+    # the home page as Markdown for clients that ask for it
+    RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+    RewriteRule ^(index\.html)?$ /index.md [L]
+
+    # /about -> about.html
+    RewriteRule ^(about|contact|terms)/?$ /$1.html [L]
+</IfModule>
+AddType text/markdown .md
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.(html|md)$">
+        Header append Vary Accept
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    <FilesMatch "^index\.html$">
+        Header set Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </terms>; rel=\"terms-of-service\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    </FilesMatch>
 </IfModule>
 
 # Machine-readable "no AI training" signals on every response

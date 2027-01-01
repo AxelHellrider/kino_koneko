@@ -8,6 +8,7 @@ interface Props {
     banners: Banner[];
 }
 const {banners} = Astro.props;
+const figures = await Promise.all(banners.map((b) => responsiveImage(b.figure, [480, 800, 1200])));
 const swiperOptions = {
     autoplay: {delay: 7500},
     keyboard: false,
@@ -22,7 +23,7 @@ const swiperOptions = {
         <SwiperWrapper class="touch-pan-x">
             {banners.map((b, i) => (
                 <HeroSlide banner={b} index={i} total={banners.length} eager={i === 0}
-                           figure={responsiveImage(b.figure, [480, 800, 1200])}/>
+                           figure={figures[i]}/>
             ))}
         </SwiperWrapper>
     </Swiper>

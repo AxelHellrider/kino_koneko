@@ -1,27 +1,43 @@
+import {getImage} from "astro:assets";
 import {sanityClient} from "sanity:client";
 import {createImageUrlBuilder} from "@sanity/image-url";
 
 const builder = createImageUrlBuilder(sanityClient);
 export const urlFor = (source: any) => builder.image(source);
 
-/** `src` + `srcset` so each device downloads only the size it needs. */
-export const responsiveImage = (source: any, widths: number[]) => {
-    // fit max: never enlarges a small original
-    const at = (w: number) => urlFor(source).width(w).fit('max').format('webp').url();
+/** Pixel size of an image after its Sanity crop, read from its asset id (`image-<hash>-720x960-png`). */
+const sizeOf = (source: any) => {
+    const [, w, h] = /-(\d+)x(\d+)-/.exec(source?.asset?._ref ?? '') ?? [];
+    const {left = 0, right = 0, top = 0, bottom = 0} = source?.crop ?? {};
+    return {width: Math.round(Number(w ?? 720) * (1 - left - right)), height: Math.round(Number(h ?? 960) * (1 - top - bottom))};
+};
+/** Width / height of an image. */
+export const aspectOf = (source: any) => {
+    const {width, height} = sizeOf(source);
+    return width / height;
+};
+
+/**
+ * `src` + `srcset` so each device downloads only the size it needs.
+ * The files are copied to our own domain at build time: the AI-crawler blocks in public/.htaccess
+ * only protect images we serve ourselves, not ones on Sanity's CDN. Don't link to cdn.sanity.io.
+ */
+export const responsiveImage = async (source: any, widths: number[]) => {
+    const {width, height} = sizeOf(source);
+    // never larger than the original
+    const sizes = [...new Set(widths.map((w) => Math.min(w, width)))];
+    const src = urlFor(source).url();
+    const at = (w: number) => getImage({src, width: w, height: Math.round((w * height) / width), format: 'webp'});
+    const images = await Promise.all(sizes.map(at));
     return {
-        src: at(widths[Math.floor(widths.length / 2)]),
-        srcset: widths.map((w) => `${at(w)} ${w}w`).join(', '),
+        src: images[Math.floor(sizes.length / 2)].src,
+        srcset: images.map((image, i) => `${image.src} ${sizes[i]}w`).join(', '),
     };
 };
 
-/** One plain URL of an image, for structured data. */
-export const artUrl = (source: any) => urlFor(source).width(1200).fit('max').url();
-
-/** Width / height of an image, read from its asset id (`image-<hash>-720x960-png`). */
-export const aspectOf = (source: any) => {
-    const [, w, h] = /-(\d+)x(\d+)-/.exec(source?.asset?._ref ?? '') ?? [];
-    return w && h ? Number(w) / Number(h) : 0.75;
-};
+/** When anything shown on the site was last published. */
+export const getLastUpdate = () =>
+    sanityClient.fetch<string | null>(`*[_type in ["product", "banner"]] | order(_updatedAt desc)[0]._updatedAt`);
 
 // ---------- Products ----------
 

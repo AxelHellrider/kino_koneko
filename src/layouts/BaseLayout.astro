@@ -2,7 +2,7 @@
 import {Font} from "astro:assets";
 import '../styles/global.css';
 import Minibar from "../components/Minibar.astro";
-import {DESCRIPTION as description} from "../lib/brand";
+import {DESCRIPTION} from "../lib/brand";
 
 interface Props {
     title?: string;
@@ -10,10 +10,12 @@ interface Props {
     themeColor?: string;
     /** Site path of a page search engines should list, e.g. "/". Leave out (error pages) to keep it unlisted. */
     canonicalPath?: string;
+    /** for search results and link previews */
+    description?: string;
     /** schema.org data about the page (JSON-LD) */
     structuredData?: object;
 }
-const {title = 'Kino Koneko', themeColor = '#ffffff', canonicalPath, structuredData} = Astro.props;
+const {title = 'Kino Koneko', themeColor = '#ffffff', canonicalPath, description = DESCRIPTION, structuredData} = Astro.props;
 
 const canonical = canonicalPath && new URL(canonicalPath, Astro.site).href;
 const shareImage = new URL('/og-image.jpg', Astro.site).href;
@@ -49,7 +51,8 @@ const shareImage = new URL('/og-image.jpg', Astro.site).href;
         <meta name="twitter:card" content="summary_large_image"/>
     )}
     {structuredData && (
-        <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants"/>
+        <link rel="alternate" type="text/markdown" href="/index.md" title="This page as Markdown"/>
+        <link rel="describedby" type="text/plain" href="/llms.txt" title="Summary for AI assistants"/>
         <!-- "<" is escaped so text from the CMS can't close the script tag -->
         <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}/>
     )}
@@ -69,6 +72,7 @@ const shareImage = new URL('/og-image.jpg', Astro.site).href;
     import {initThemeColor} from '../scripts/theme';
     import {initMotion} from '../scripts/motion';
     import {initCarousel} from '../scripts/carousel';
+    import {initWebMcp} from '../scripts/webmcp';
     import {initKeepSection, initMenu} from '../scripts/menu';
 
     initThemeColor();
@@ -76,6 +80,7 @@ const shareImage = new URL('/og-image.jpg', Astro.site).href;
     initCarousel();
     initMenu();
     initKeepSection();
+    initWebMcp();
 </script>
 </body>
 </html>

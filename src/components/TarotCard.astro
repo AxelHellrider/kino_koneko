@@ -10,7 +10,7 @@ interface Props {
 }
 const {product: p, index, eager = false} = Astro.props;
 
-const art = p.main_artwork ? responsiveImage(p.main_artwork, [320, 480, 640, 960, 1280]) : undefined;
+const art = p.main_artwork ? await responsiveImage(p.main_artwork, [320, 480, 640, 960, 1280]) : undefined;
 const aspect = p.main_artwork ? aspectOf(p.main_artwork) : 0.75;
 ---
 

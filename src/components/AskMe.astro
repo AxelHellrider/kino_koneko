@@ -2,12 +2,24 @@
 import Section from './Section.astro';
 import ContactLink from './ContactLink.astro';
 import {EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL} from '../lib/contact';
+
+interface Props {
+    /** adds a page heading when this is the whole page (/contact) */
+    page?: boolean;
+}
+const {page = false} = Astro.props;
 ---
 
 <Section id="askme" label="Contact" class="items-center justify-center">
-    <div class="text-panel mx-auto flex max-w-xl flex-col items-center gap-4 p-6 text-center lg:p-8">
+    <div class="text-panel mx-auto flex max-h-full max-w-xl flex-col items-center gap-4 overflow-y-auto overscroll-contain touch-pan-y p-6 text-center lg:p-8">
+        {page && <h1 data-anim="text" class="retro-heading text-2xl lg:text-3xl">Contact</h1>}
         <p data-anim="text">Having questions? Send a message on my Instagram page or mail me for more.</p>
         <ContactLink data-anim="text" href={INSTAGRAM_URL}>{INSTAGRAM_HANDLE}</ContactLink>
         <ContactLink data-anim="text" href={`mailto:${EMAIL}`}>{EMAIL}</ContactLink>
+        <ul data-anim="text" class="mt-2 flex flex-wrap justify-center gap-x-5 text-sm">
+            {[['About', '/about'], ['Contact', '/contact'], ['Terms', '/terms']].map(([label, href]) => (
+                <li><a href={href} class="inline-block py-2 underline underline-offset-4">{label}</a></li>
+            ))}
+        </ul>
     </div>
 </Section>
